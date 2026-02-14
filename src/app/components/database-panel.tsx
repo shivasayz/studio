@@ -48,7 +48,7 @@ export default function DatabasePanel({ database, setDatabase }: DatabasePanelPr
   }
 
   return (
-    <Card className="w-full h-full flex flex-col shadow-none border-none">
+    <Card className="w-full h-full flex flex-col shadow-none border-t-0 rounded-t-none">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <Icons.database className="w-5 h-5" />
@@ -89,11 +89,11 @@ export default function DatabasePanel({ database, setDatabase }: DatabasePanelPr
           {!isAdding ? (
             <Button onClick={() => setIsAdding(true)} size="sm" className="w-full">
                 <Icons.plus className="mr-2" />
-                Add User
+                Add Data
             </Button>
           ) : (
             <div className="p-3 border rounded-lg space-y-3 bg-muted/50">
-              <h4 className="font-medium text-center text-sm">Add New User</h4>
+              <h4 className="font-medium text-center text-sm">Add New Data</h4>
               <div className="flex gap-2 items-center">
                 <Input 
                     placeholder="Name" 

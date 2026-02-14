@@ -19,9 +19,8 @@ type ServerCodePanelProps = {
 
 const languages = [
   "Node.js Express",
-  "Python Flask",
+  "Python FastAPI",
   "Java Spring Boot",
-  "App Logs"
 ];
 
 export default function ServerCodePanel({
@@ -41,6 +40,8 @@ export default function ServerCodePanel({
           </CardTitle>
           <div className="flex items-center gap-2">
             {serverConfig.language === 'Node.js Express' && <Icons.nodeJs className="w-6 h-6 text-[#8CC84B]" />}
+            {serverConfig.language === 'Python FastAPI' && <Icons.fastApi className="w-6 h-6 text-[#05998b]" />}
+            {serverConfig.language === 'Java Spring Boot' && <Icons.spring className="w-6 h-6 text-[#6DB33F]" />}
             <div className="w-[180px]">
               <Select
                 value={serverConfig.language}

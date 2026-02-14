@@ -10,10 +10,6 @@ import {
   ResizablePanel,
   ResizableHandle,
 } from "@/components/ui/resizable";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card } from "@/components/ui/card";
-import { Icons } from "./icons";
-
 import { getIntelligentErrorSuggestions } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import type { IntelligentErrorSuggestionsOutput } from "@/ai/flows/intelligent-error-suggestions-flow";
@@ -92,10 +88,11 @@ app.patch('/api/users', (req, res) => {
 
 app.listen(3000, () => console.log('Server running on port 3000'));`
   },
-  "Python Flask": {
-    GET: `from flask import Flask, jsonify
+  "Python FastAPI": {
+    GET: `from fastapi import FastAPI
+from typing import List, Dict, Any
 
-app = Flask(__name__)
+app = FastAPI()
 
 # In a real app, you'd fetch this from a database.
 database = {
@@ -105,63 +102,65 @@ database = {
     ]
 }
 
-@app.route('/api/users', methods=['GET'])
-def get_users():
-    return jsonify(database['users'])
+@app.get("/api/users")
+def get_users() -> List[Dict[str, Any]]:
+    return database['users']`,
+    POST: `from fastapi import FastAPI, status
+from pydantic import BaseModel
+from typing import Optional
 
-if __name__ == '__main__':
-    app.run(debug=True, port=5000)`,
-    POST: `from flask import Flask, request, jsonify
+app = FastAPI()
 
-app = Flask(__name__)
+class User(BaseModel):
+    name: str
+    email: str
+    id: Optional[int] = None
 
-@app.route('/api/users', methods=['POST'])
-def add_user():
-    new_user = request.get_json()
+@app.post("/api/users", status_code=status.HTTP_201_CREATED)
+def add_user(user: User) -> User:
     # In a real app, you'd save this to a database.
-    new_user['id'] = 3 # simple id
-    return jsonify(new_user), 201
+    user.id = 3 # simple id
+    return user`,
+    PUT: `from fastapi import FastAPI
+from pydantic import BaseModel
+from typing import Optional
 
-if __name__ == '__main__':
-    app.run(debug=True, port=5000)`,
-    PUT: `from flask import Flask, request, jsonify
+app = FastAPI()
 
-app = Flask(__name__)
+class User(BaseModel):
+    name: str
+    email: str
+    id: Optional[int] = None
 
-@app.route('/api/users', methods=['PUT'])
-def update_user():
-    updated_data = request.get_json()
+@app.put("/api/users")
+def update_user(user: User) -> User:
     # In a real app, find and update user
-    print(f"Updating user with {updated_data}")
-    return jsonify(updated_data)
+    print(f"Updating user with {user.dict()}")
+    return user`,
+    DELETE: `from fastapi import FastAPI, Response, status
 
-if __name__ == '__main__':
-    app.run(debug=True, port=5000)`,
-    DELETE: `from flask import Flask, jsonify
+app = FastAPI()
 
-app = Flask(__name__)
-
-@app.route('/api/users', methods=['DELETE'])
+@app.delete("/api/users", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user():
     # In a real app, find and delete user
     print("Deleting a user")
-    return '', 204
+    return Response(status_code=status.HTTP_204_NO_CONTENT)`,
+    PATCH: `from fastapi import FastAPI
+from pydantic import BaseModel
+from typing import Optional, Dict
 
-if __name__ == '__main__':
-    app.run(debug=True, port=5000)`,
-    PATCH: `from flask import Flask, request, jsonify
+app = FastAPI()
 
-app = Flask(__name__)
+class UserPatch(BaseModel):
+    name: Optional[str] = None
+    email: Optional[str] = None
 
-@app.route('/api/users', methods=['PATCH'])
-def patch_user():
-    patch_data = request.get_json()
+@app.patch("/api/users")
+def patch_user(updates: UserPatch) -> Dict:
     # In a real app, find and partially update user
-    print(f"Patching user with {patch_data}")
-    return jsonify(patch_data)
-
-if __name__ == '__main__':
-    app.run(debug=True, port=5000)`
+    print(f"Patching user with {updates.dict(exclude_unset=True)}")
+    return updates.dict(exclude_unset=True)`
   },
   "Java Spring Boot": {
     GET: `import org.springframework.boot.SpringApplication;
@@ -324,10 +323,6 @@ export default function ApiPlayground() {
   const { toast } = useToast();
 
   const handleGenerateCode = (language: string) => {
-    if (language === "App Logs") {
-        setServerConfig({ language, code: "// App logs will appear here after a request is made..." });
-        return;
-    }
     const method = requestConfig.method as keyof typeof staticCodeSnippets['Node.js Express'];
     const lang = language as keyof typeof staticCodeSnippets;
     const code = staticCodeSnippets[lang][method];
@@ -509,31 +504,10 @@ export default function ApiPlayground() {
             </ResizablePanel>
             <ResizableHandle withHandle />
             <ResizablePanel defaultSize={50} minSize={20}>
-              <Tabs defaultValue="database" className="w-full h-full flex flex-col">
-                <TabsList className="grid w-full grid-cols-2">
-                  <TabsTrigger value="database" className="data-[state=active]:bg-card data-[state=active]:shadow-none rounded-tl-lg">
-                    <Icons.database className="w-4 h-4 mr-2" />
-                    Database
-                  </TabsTrigger>
-                  <TabsTrigger value="app-logs" className="data-[state=active]:bg-card data-[state=active]:shadow-none rounded-tr-lg">
-                    <Icons.book className="w-4 h-4 mr-2" />
-                    App Logs
-                  </TabsTrigger>
-                </TabsList>
-                <TabsContent value="database" className="flex-1 mt-0">
-                  <DatabasePanel
-                    database={database}
-                    setDatabase={setDatabase}
-                  />
-                </TabsContent>
-                <TabsContent value="app-logs" className="flex-1 mt-0">
-                    <Card className="w-full h-full flex flex-col shadow-none border-t-0 rounded-t-none">
-                        <div className="flex-1 flex items-center justify-center text-muted-foreground p-4 text-center">
-                            App logs will appear here after a request is made...
-                        </div>
-                    </Card>
-                </TabsContent>
-              </Tabs>
+              <DatabasePanel
+                database={database}
+                setDatabase={setDatabase}
+              />
             </ResizablePanel>
           </ResizablePanelGroup>
         </ResizablePanel>
