@@ -1,0 +1,207 @@
+"use client";
+
+import { useState, useEffect, useTransition } from "react";
+import ApiRequestPanel from "./api-request-panel";
+import ServerCodePanel from "./server-code-panel";
+import DatabasePanel from "./database-panel";
+import { Icons } from "./icons";
+import { generateServerCode, getIntelligentErrorSuggestions } from "@/lib/actions";
+import { useToast } from "@/hooks/use-toast";
+import type { ServerCodeGeneratorInput } from "@/ai/flows/server-code-generator-flow";
+import type { IntelligentErrorSuggestionsOutput } from "@/ai/flows/intelligent-error-suggestions-flow";
+import AiSuggestionDialog from "./ai-suggestion-dialog";
+
+const defaultDatabase = {
+  users: [
+    { id: 1, name: "Alice", email: "alice@example.com" },
+    { id: 2, name: "Bob", email: "bob@example.com" },
+  ],
+};
+
+const defaultRequest = {
+  method: "GET",
+  url: "/api/users",
+  headers: [{ key: "Authorization", value: "Bearer YOUR_JWT_TOKEN" }],
+  body: JSON.stringify({ name: "Charlie", email: "charlie@example.com" }, null, 2),
+};
+
+const defaultServer = {
+    language: "Node.js Express",
+    code: ""
+}
+
+export default function ApiPlayground() {
+  const [requestConfig, setRequestConfig] = useState(defaultRequest);
+  const [serverConfig, setServerConfig] = useState(defaultServer);
+  const [database, setDatabase] = useState(defaultDatabase);
+  const [response, setResponse] = useState({ status: 0, statusText: "", headers: {}, body: "" });
+  const [isSending, setIsSending] = useState(false);
+  const [isGenerating, startGeneratingTransition] = useTransition();
+  const [isDebugging, startDebuggingTransition] = useTransition();
+  const [aiSuggestions, setAiSuggestions] = useState<IntelligentErrorSuggestionsOutput | null>(null);
+  const [isSuggestionOpen, setIsSuggestionOpen] = useState(false);
+
+
+  const { toast } = useToast();
+
+  const handleGenerateCode = async (language: string) => {
+    setServerConfig(prev => ({...prev, language}));
+    startGeneratingTransition(async () => {
+      try {
+        const payload = requestConfig.method === 'POST' ? requestConfig.body : undefined;
+        const input: ServerCodeGeneratorInput = {
+            requestType: requestConfig.method as 'GET' | 'POST',
+            language: language,
+            endpoint: requestConfig.url,
+            payloadExample: payload,
+            databaseAction: requestConfig.method === 'GET' ? 'retrieve all users' : 'insert new user into the database',
+        };
+        const result = await generateServerCode(input);
+        setServerConfig(prev => ({...prev, code: result.codeSnippet}));
+      } catch (error) {
+        console.error("Error generating code:", error);
+        toast({
+          variant: "destructive",
+          title: "Error Generating Code",
+          description: "Could not generate server code. Please try again.",
+        });
+      }
+    });
+  };
+
+  useEffect(() => {
+    handleGenerateCode(serverConfig.language);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleSendRequest = () => {
+    setIsSending(true);
+    setResponse({ status: 0, statusText: "", headers: {}, body: "" });
+
+    // Simulate API call with a delay
+    setTimeout(() => {
+      try {
+        if (requestConfig.url === "/api/users") {
+          if (requestConfig.method === "GET") {
+            setResponse({
+              status: 200,
+              statusText: "OK",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(database.users, null, 2),
+            });
+          } else if (requestConfig.method === "POST") {
+            const newUser = JSON.parse(requestConfig.body);
+            const newId = (database.users.length > 0 ? Math.max(...database.users.map(u => u.id)) : 0) + 1;
+            const userWithId = { id: newId, ...newUser };
+            
+            setDatabase(prevDb => ({ ...prevDb, users: [...prevDb.users, userWithId] }));
+            setResponse({
+              status: 201,
+              statusText: "Created",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(userWithId, null, 2),
+            });
+          } else {
+            throw new Error(`Method ${requestConfig.method} not allowed on ${requestConfig.url}`);
+          }
+        } else {
+            throw new Error(`Endpoint ${requestConfig.url} not found`);
+        }
+      } catch (error: any) {
+        const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+        setResponse({
+          status: error.message.includes('not found') ? 404 : 400,
+          statusText: error.message.includes('not found') ? 'Not Found' : 'Bad Request',
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ error: errorMessage }, null, 2),
+        });
+        toast({
+            variant: "destructive",
+            title: "Request Failed",
+            description: errorMessage,
+        });
+      } finally {
+        setIsSending(false);
+      }
+    }, 1000);
+  };
+  
+  const handleDebug = () => {
+    startDebuggingTransition(async () => {
+        try {
+            const result = await getIntelligentErrorSuggestions({
+                serverCode: {
+                    language: serverConfig.language,
+                    code: serverConfig.code,
+                },
+                requestConfig: {
+                    method: requestConfig.method as 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH',
+                    url: `http://localhost:3000${requestConfig.url}`,
+                    headers: JSON.stringify(Object.fromEntries(requestConfig.headers.map(h => [h.key, h.value]))),
+                    payload: requestConfig.method === 'POST' ? requestConfig.body : undefined,
+                },
+                errorMessage: response.status >= 400 ? response.body : undefined,
+                contextDescription: "I am a beginner developer trying to understand how a POST request adds a new user to the database."
+            });
+            setAiSuggestions(result);
+            setIsSuggestionOpen(true);
+        } catch (error) {
+            console.error("Error getting suggestions:", error);
+            toast({
+                variant: "destructive",
+                title: "Error Getting Suggestions",
+                description: "Could not get AI suggestions. Please try again.",
+            });
+        }
+    });
+  }
+
+  const handleReset = () => {
+    setRequestConfig(defaultRequest);
+    setDatabase(defaultDatabase);
+    setServerConfig(defaultServer);
+    handleGenerateCode(defaultServer.language);
+    setResponse({ status: 0, statusText: "", headers: {}, body: "" });
+    toast({
+        title: "Playground Reset",
+        description: "The playground has been reset to its initial state.",
+    });
+  }
+
+  return (
+    <div className="container mx-auto p-4 sm:p-6 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 items-center justify-center gap-6">
+        <div className="lg:col-span-1 flex justify-center">
+            <ApiRequestPanel 
+                requestConfig={requestConfig}
+                setRequestConfig={setRequestConfig}
+                response={response}
+                isSending={isSending}
+                onSend={handleSendRequest}
+                onReset={handleReset}
+            />
+        </div>
+        <div className="hidden lg:flex justify-center">
+            <Icons.arrowRight className="w-12 h-12 text-muted-foreground animate-pulse" />
+        </div>
+        <div className="lg:col-span-1 flex justify-center">
+            <ServerCodePanel 
+                serverConfig={serverConfig}
+                setServerConfig={setServerConfig}
+                isGenerating={isGenerating}
+                onGenerate={handleGenerateCode}
+                isDebugging={isDebugging}
+                onDebug={handleDebug}
+            />
+        </div>
+      </div>
+      <div className="flex justify-center">
+        <Icons.arrowRight className="w-12 h-12 text-muted-foreground rotate-90 lg:rotate-0 animate-pulse" />
+      </div>
+      <div className="flex justify-center">
+        <DatabasePanel database={database} />
+      </div>
+      {aiSuggestions && <AiSuggestionDialog open={isSuggestionOpen} onOpenChange={setIsSuggestionOpen} suggestions={aiSuggestions} />}
+    </div>
+  );
+}
