@@ -7,12 +7,281 @@ import DatabasePanel from "./database-panel";
 import ResponsePanel from "./response-panel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-import { generateServerCode } from "@/lib/actions";
 import { getIntelligentErrorSuggestions } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
-import type { ServerCodeGeneratorInput } from "@/ai/flows/server-code-generator-flow";
 import type { IntelligentErrorSuggestionsOutput } from "@/ai/flows/intelligent-error-suggestions-flow";
 import AiSuggestionDialog from "./ai-suggestion-dialog";
+
+const staticCodeSnippets = {
+  "Node.js Express": {
+    GET: `const express = require('express');
+const app = express();
+
+// In a real app, you'd fetch this from a database.
+const database = {
+  users: [
+    { id: 1, name: "Alice", email: "alice@example.com" },
+    { id: 2, name: "Bob", email: "bob@example.com" },
+  ],
+};
+
+// GET /api/users
+app.get('/api/users', (req, res) => {
+  res.json(database.users);
+});
+
+app.listen(3000, () => console.log('Server running on port 3000'));`,
+    POST: `const express = require('express');
+const app = express();
+app.use(express.json());
+
+// POST /api/users
+app.post('/api/users', (req, res) => {
+  const newUser = req.body;
+  // In a real app, you'd save this to a database and return the new user.
+  newUser.id = Date.now(); // a simple way to generate an ID
+  res.status(201).json(newUser);
+});
+
+app.listen(3000, () => console.log('Server running on port 3000'));`,
+    PUT: `const express = require('express');
+const app = express();
+app.use(express.json());
+
+// PUT /api/users
+// Note: In a real app, you'd likely use /api/users/:id
+app.put('/api/users', (req, res) => {
+  const updatedData = req.body;
+  // In a real app, you'd find the user by id and update them.
+  console.log('Updating user with', updatedData);
+  res.json({ ...updatedData });
+});
+
+app.listen(3000, () => console.log('Server running on port 3000'));`,
+    DELETE: `const express = require('express');
+const app = express();
+
+// DELETE /api/users
+// Note: In a real app, you'd likely use /api/users/:id
+app.delete('/api/users', (req, res) => {
+  // In a real app, you'd find the user by id and delete them.
+  console.log('Deleting a user');
+  res.status(204).send();
+});
+
+app.listen(3000, () => console.log('Server running on port 3000'));`,
+    PATCH: `const express = require('express');
+const app = express();
+app.use(express.json());
+
+// PATCH /api/users
+// Note: In a real app, you'd likely use /api/users/:id
+app.patch('/api/users', (req, res) => {
+  const partialData = req.body;
+  // In a real app, you'd find the user by id and apply the partial update.
+  console.log('Partially updating user with', partialData);
+  res.json({ ...partialData });
+});
+
+app.listen(3000, () => console.log('Server running on port 3000'));`
+  },
+  "Python Flask": {
+    GET: `from flask import Flask, jsonify
+
+app = Flask(__name__)
+
+# In a real app, you'd fetch this from a database.
+database = {
+    'users': [
+        {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
+        {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'}
+    ]
+}
+
+@app.route('/api/users', methods=['GET'])
+def get_users():
+    return jsonify(database['users'])
+
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)`,
+    POST: `from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route('/api/users', methods=['POST'])
+def add_user():
+    new_user = request.get_json()
+    # In a real app, you'd save this to a database.
+    new_user['id'] = 3 # simple id
+    return jsonify(new_user), 201
+
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)`,
+    PUT: `from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route('/api/users', methods=['PUT'])
+def update_user():
+    updated_data = request.get_json()
+    # In a real app, find and update user
+    print(f"Updating user with {updated_data}")
+    return jsonify(updated_data)
+
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)`,
+    DELETE: `from flask import Flask, jsonify
+
+app = Flask(__name__)
+
+@app.route('/api/users', methods=['DELETE'])
+def delete_user():
+    # In a real app, find and delete user
+    print("Deleting a user")
+    return '', 204
+
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)`,
+    PATCH: `from flask import Flask, request, jsonify
+
+app = Flask(__name__)
+
+@app.route('/api/users', methods=['PATCH'])
+def patch_user():
+    patch_data = request.get_json()
+    # In a real app, find and partially update user
+    print(f"Patching user with {patch_data}")
+    return jsonify(patch_data)
+
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)`
+  },
+  "Java Spring Boot": {
+    GET: `import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
+import java.util.ArrayList;
+
+@SpringBootApplication
+@RestController
+public class ApiApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(ApiApplication.class, args);
+    }
+
+    @GetMapping("/api/users")
+    public List<User> getUsers() {
+        // In a real app, you'd fetch this from a database.
+        List<User> users = new ArrayList<>();
+        users.add(new User(1, "Alice", "alice@example.com"));
+        users.add(new User(2, "Bob", "bob@example.com"));
+        return users;
+    }
+}
+
+class User {
+    public int id;
+    public String name;
+    public String email;
+
+    public User(int id, String name, String email) {
+        this.id = id;
+        this.name = name;
+        this.email = email;
+    }
+}`,
+    POST: `import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.HttpStatus;
+
+@SpringBootApplication
+@RestController
+public class ApiApplication {
+    public static void main(String[] args) { SpringApplication.run(ApiApplication.class, args); }
+
+    @PostMapping("/api/users")
+    @ResponseStatus(HttpStatus.CREATED)
+    public User addUser(@RequestBody User newUser) {
+        // In a real app, save to DB and return the persisted user
+        newUser.id = 3; // simple id
+        return newUser;
+    }
+}
+
+class User {
+    public int id;
+    public String name;
+    public String email;
+    // Default constructor for JSON deserialization
+    public User() {}
+    public User(int id, String name, String email) { this.id = id; this.name = name; this.email = email; }
+}`,
+    PUT: `import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.*;
+
+@SpringBootApplication
+@RestController
+public class ApiApplication {
+    public static void main(String[] args) { SpringApplication.run(ApiApplication.class, args); }
+
+    @PutMapping("/api/users")
+    public User updateUser(@RequestBody User userData) {
+        // In a real app, find user by id and update
+        System.out.println("Updating user with: " + userData.name);
+        return userData;
+    }
+}
+
+class User {
+    public int id;
+    public String name;
+    public String email;
+    public User() {}
+    public User(int id, String name, String email) { this.id = id; this.name = name; this.email = email; }
+}`,
+    DELETE: `import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
+
+@SpringBootApplication
+@RestController
+public class ApiApplication {
+    public static void main(String[] args) { SpringApplication.run(ApiApplication.class, args); }
+
+    @DeleteMapping("/api/users")
+    public ResponseEntity<Void> deleteUser() {
+        // In a real app, find user by id and delete
+        System.out.println("Deleting a user");
+        return ResponseEntity.noContent().build();
+    }
+}
+`,
+    PATCH: `import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.web.bind.annotation.*;
+
+@SpringBootApplication
+@RestController
+public class ApiApplication {
+    public static void main(String[] args) { SpringApplication.run(ApiApplication.class, args); }
+
+    @PatchMapping("/api/users")
+    public java.util.Map<String, Object> patchUser(@RequestBody java.util.Map<String, Object> updates) {
+        // In a real app, find user and apply updates
+        System.out.println("Patching user with " + updates);
+        return updates;
+    }
+}
+`
+  }
+};
+
 
 const defaultDatabase = {
   users: [
@@ -30,7 +299,7 @@ const defaultRequest = {
 
 const defaultServer = {
     language: "Node.js Express",
-    code: ""
+    code: staticCodeSnippets["Node.js Express"].GET,
 }
 
 export default function ApiPlayground() {
@@ -39,7 +308,6 @@ export default function ApiPlayground() {
   const [database, setDatabase] = useState(defaultDatabase);
   const [response, setResponse] = useState({ status: 0, statusText: "", headers: {}, body: "" });
   const [isSending, setIsSending] = useState(false);
-  const [isGenerating, startGeneratingTransition] = useTransition();
   const [isDebugging, startDebuggingTransition] = useTransition();
   const [aiSuggestions, setAiSuggestions] = useState<IntelligentErrorSuggestionsOutput | null>(null);
   const [isSuggestionOpen, setIsSuggestionOpen] = useState(false);
@@ -47,40 +315,11 @@ export default function ApiPlayground() {
 
   const { toast } = useToast();
 
-  const handleGenerateCode = async (language: string) => {
-    setServerConfig(prev => ({...prev, language}));
-    startGeneratingTransition(async () => {
-      try {
-        const payload = ['POST', 'PUT', 'PATCH'].includes(requestConfig.method) ? requestConfig.body : undefined;
-        let action = 'interact with the database';
-        let endpoint = requestConfig.url;
-
-        switch (requestConfig.method) {
-            case 'GET': action = endpoint.includes('/:id') ? 'retrieve a single user' : 'retrieve all users'; break;
-            case 'POST': action = 'insert new user into the database'; break;
-            case 'PUT': action = 'update a user in the database'; break;
-            case 'DELETE': action = 'delete a user from the database'; break;
-            case 'PATCH': action = 'partially update a user in the database'; break;
-        }
-
-        const input: ServerCodeGeneratorInput = {
-            requestType: requestConfig.method as 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH',
-            language: language,
-            endpoint: endpoint,
-            payloadExample: payload,
-            databaseAction: action,
-        };
-        const result = await generateServerCode(input);
-        setServerConfig(prev => ({...prev, code: result.codeSnippet}));
-      } catch (error) {
-        console.error("Error generating code:", error);
-        toast({
-          variant: "destructive",
-          title: "Error Generating Code",
-          description: "Could not generate server code. Please try again.",
-        });
-      }
-    });
+  const handleGenerateCode = (language: string) => {
+    const method = requestConfig.method as keyof typeof staticCodeSnippets['Node.js Express'];
+    const lang = language as keyof typeof staticCodeSnippets;
+    const code = staticCodeSnippets[lang][method];
+    setServerConfig({ language, code });
   };
 
   useEffect(() => {
@@ -232,7 +471,6 @@ export default function ApiPlayground() {
                 <ServerCodePanel 
                     serverConfig={serverConfig}
                     setServerConfig={setServerConfig}
-                    isGenerating={isGenerating}
                     onGenerate={handleGenerateCode}
                     isDebugging={isDebugging}
                     onDebug={handleDebug}
@@ -248,7 +486,7 @@ export default function ApiPlayground() {
                         <ResponsePanel response={response} isSending={isSending} />
                     </TabsContent>
                     <TabsContent value="database" className="flex-1 -mt-px">
-                        <DatabasePanel database={database} />
+                        <DatabasePanel database={database} setDatabase={setDatabase} />
                     </TabsContent>
                 </Tabs>
             </div>

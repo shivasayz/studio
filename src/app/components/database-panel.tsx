@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import {
   Table,
   TableBody,
@@ -11,27 +12,43 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Icons } from "./icons";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+
+type User = { id: number; name: string; email: string };
 
 type DatabasePanelProps = {
   database: {
-    users: { id: number; name: string; email: string }[];
+    users: User[];
   };
+  setDatabase: React.Dispatch<React.SetStateAction<{ users: User[] }>>;
 };
 
-export default function DatabasePanel({ database }: DatabasePanelProps) {
+export default function DatabasePanel({ database, setDatabase }: DatabasePanelProps) {
   const users = database.users || [];
-  const columns = users.length > 0 ? Object.keys(users[0]) : [];
+  const columns = users.length > 0 ? Object.keys(users[0]) : ['id', 'name', 'email'];
+
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+
+  const handleAddUser = () => {
+    if (!name || !email) return;
+    const newId = (users.length > 0 ? Math.max(...users.map(u => u.id)) : 0) + 1;
+    setDatabase(prevDb => ({ users: [...prevDb.users, { id: newId, name, email }] }));
+    setName('');
+    setEmail('');
+  }
 
   return (
-    <Card className="w-full shadow-lg h-full">
+    <Card className="w-full shadow-lg h-full flex flex-col">
       <CardHeader>
         <div className="flex items-center gap-2">
           <Icons.database className="w-6 h-6" />
           <CardTitle>Database</CardTitle>
         </div>
       </CardHeader>
-      <CardContent>
-        <ScrollArea className="h-full">
+      <CardContent className="flex-1 flex flex-col min-h-0">
+        <ScrollArea className="flex-grow">
           <Table>
             <TableHeader>
               <TableRow>
@@ -52,7 +69,7 @@ export default function DatabasePanel({ database }: DatabasePanelProps) {
               ))}
               {users.length === 0 && (
                 <TableRow>
-                    <TableCell colSpan={columns.length || 1} className="text-center text-muted-foreground">
+                    <TableCell colSpan={columns.length || 3} className="text-center text-muted-foreground">
                         No data in table.
                     </TableCell>
                 </TableRow>
@@ -60,6 +77,21 @@ export default function DatabasePanel({ database }: DatabasePanelProps) {
             </TableBody>
           </Table>
         </ScrollArea>
+        <div className="mt-4 flex gap-2 items-center">
+            <Input 
+                placeholder="Name" 
+                value={name} 
+                onChange={(e) => setName(e.target.value)}
+                className="h-9"
+            />
+            <Input 
+                placeholder="Email" 
+                value={email} 
+                onChange={(e) => setEmail(e.target.value)}
+                className="h-9"
+            />
+            <Button onClick={handleAddUser} size="sm">Add User</Button>
+        </div>
       </CardContent>
     </Card>
   );
