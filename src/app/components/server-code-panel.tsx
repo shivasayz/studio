@@ -39,18 +39,21 @@ export default function ServerCodePanel({
             <Icons.server className="w-5 h-5" />
             Server
           </CardTitle>
-          <div className="w-[180px]">
-            <Select
-              value={serverConfig.language}
-              onValueChange={onGenerate}
-            >
-              <SelectTrigger id="language">
-                <SelectValue placeholder="Language" />
-              </SelectTrigger>
-              <SelectContent>
-                {languages.map(lang => <SelectItem key={lang} value={lang}>{lang}</SelectItem>)}
-              </SelectContent>
-            </Select>
+          <div className="flex items-center gap-2">
+            {serverConfig.language === 'Node.js Express' && <Icons.nodeJs className="w-6 h-6 text-[#8CC84B]" />}
+            <div className="w-[180px]">
+              <Select
+                value={serverConfig.language}
+                onValueChange={onGenerate}
+              >
+                <SelectTrigger id="language">
+                  <SelectValue placeholder="Language" />
+                </SelectTrigger>
+                <SelectContent>
+                  {languages.map(lang => <SelectItem key={lang} value={lang}>{lang}</SelectItem>)}
+                </SelectContent>
+              </Select>
+            </div>
           </div>
         </div>
       </CardHeader>

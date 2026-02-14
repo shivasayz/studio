@@ -24,6 +24,7 @@ type ApiRequestPanelProps = {
   isSending: boolean;
   onSend: () => void;
   onReset: () => void;
+  onResetLayout: () => void;
 };
 
 const methodStyles: { [key: string]: string } = {
@@ -41,7 +42,8 @@ export default function ApiRequestPanel({
   setRequestConfig,
   isSending,
   onSend,
-  onReset
+  onReset,
+  onResetLayout
 }: ApiRequestPanelProps) {
   
   const handleHeaderChange = (index: number, field: "key" | "value", value: string) => {
@@ -101,11 +103,11 @@ export default function ApiRequestPanel({
             </div>
 
             <div className="space-y-4">
-              <Accordion type="single" collapsible className="w-full" defaultValue='headers'>
+              <Accordion type="single" collapsible className="w-full">
                 <AccordionItem value="headers">
                   <AccordionTrigger className="py-2 text-sm font-medium">Headers</AccordionTrigger>
                   <AccordionContent>
-                    <ScrollArea className="pr-4">
+                    <ScrollArea className="max-h-32 pr-4">
                       <div className="space-y-2">
                       {requestConfig.headers.map((header, index) => (
                         <div key={index} className="flex items-center gap-2">
@@ -150,7 +152,16 @@ export default function ApiRequestPanel({
             </div>
       </CardContent>
       <CardFooter className="flex justify-between">
-            <Button variant="outline" onClick={onReset}>Reset</Button>
+            <div className='flex gap-2'>
+              <Button variant="outline" onClick={onReset}>
+                <Icons.reset className="mr-2" />
+                Reset All
+              </Button>
+              <Button variant="outline" onClick={onResetLayout}>
+                <Icons.resetLayout className="mr-2" />
+                Reset Layout
+              </Button>
+            </div>
             <Button onClick={onSend} disabled={isSending}>
                 {isSending ? <Icons.spinner className="animate-spin mr-2" /> : <Icons.send className="mr-2" />}
                 Send Request

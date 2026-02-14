@@ -10,6 +10,9 @@ import {
   ResizablePanel,
   ResizableHandle,
 } from "@/components/ui/resizable";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card } from "@/components/ui/card";
+import { Icons } from "./icons";
 
 import { getIntelligentErrorSuggestions } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
@@ -462,6 +465,14 @@ export default function ApiPlayground() {
     });
   }
 
+  const handleResetLayout = () => {
+    setPanelGroupKey(Date.now());
+    toast({
+        title: "Layout Reset",
+        description: "The panel layout has been reset to default.",
+    });
+  }
+
   return (
     <div className="h-full">
       <ResizablePanelGroup direction="horizontal" className="h-full w-full" key={panelGroupKey}>
@@ -475,6 +486,7 @@ export default function ApiPlayground() {
                 isSending={isSending}
                 onSend={handleSendRequest}
                 onReset={handleReset}
+                onResetLayout={handleResetLayout}
               />
             </ResizablePanel>
             <ResizableHandle withHandle />
@@ -486,7 +498,7 @@ export default function ApiPlayground() {
         <ResizableHandle withHandle />
         <ResizablePanel defaultSize={65} minSize={30}>
           <ResizablePanelGroup direction="vertical">
-            <ResizablePanel defaultSize={55} minSize={30}>
+            <ResizablePanel defaultSize={50} minSize={30}>
               <ServerCodePanel
                 serverConfig={serverConfig}
                 setServerConfig={setServerConfig}
@@ -496,11 +508,32 @@ export default function ApiPlayground() {
               />
             </ResizablePanel>
             <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={45} minSize={20}>
-              <DatabasePanel
-                database={database}
-                setDatabase={setDatabase}
-              />
+            <ResizablePanel defaultSize={50} minSize={20}>
+              <Tabs defaultValue="database" className="w-full h-full flex flex-col">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="database" className="data-[state=active]:bg-card data-[state=active]:shadow-none rounded-tl-lg">
+                    <Icons.database className="w-4 h-4 mr-2" />
+                    Database
+                  </TabsTrigger>
+                  <TabsTrigger value="app-logs" className="data-[state=active]:bg-card data-[state=active]:shadow-none rounded-tr-lg">
+                    <Icons.book className="w-4 h-4 mr-2" />
+                    App Logs
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="database" className="flex-1 mt-0">
+                  <DatabasePanel
+                    database={database}
+                    setDatabase={setDatabase}
+                  />
+                </TabsContent>
+                <TabsContent value="app-logs" className="flex-1 mt-0">
+                    <Card className="w-full h-full flex flex-col shadow-none border-t-0 rounded-t-none">
+                        <div className="flex-1 flex items-center justify-center text-muted-foreground p-4 text-center">
+                            App logs will appear here after a request is made...
+                        </div>
+                    </Card>
+                </TabsContent>
+              </Tabs>
             </ResizablePanel>
           </ResizablePanelGroup>
         </ResizablePanel>
