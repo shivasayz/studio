@@ -467,7 +467,7 @@ export default function ApiPlayground() {
           />
         </div>
         <div className="md:col-span-2 h-full flex flex-col gap-6">
-            <div className="flex-[2]">
+            <div className="flex-1 min-h-0">
                 <ServerCodePanel 
                     serverConfig={serverConfig}
                     setServerConfig={setServerConfig}
