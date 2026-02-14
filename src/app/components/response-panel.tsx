@@ -37,7 +37,7 @@ export default function ResponsePanel({ response, isSending }: ResponsePanelProp
   };
 
   return (
-    <Card className="w-full shadow-lg h-full flex flex-col">
+    <Card className="w-full h-full flex flex-col shadow-none border-none">
         <CardHeader>
             <div className="flex items-center gap-2">
                 <Icons.braces className="w-6 h-6" />

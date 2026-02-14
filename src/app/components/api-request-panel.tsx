@@ -60,7 +60,7 @@ export default function ApiRequestPanel({
   };
 
   return (
-    <Card className="w-full max-w-2xl shadow-lg h-full flex flex-col">
+    <Card className="w-full h-full flex flex-col shadow-none">
       <CardHeader>
         <div className="flex items-center gap-2">
           <Icons.api className="w-6 h-6" />

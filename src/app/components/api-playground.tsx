@@ -6,6 +6,11 @@ import ServerCodePanel from "./server-code-panel";
 import DatabasePanel from "./database-panel";
 import ResponsePanel from "./response-panel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  ResizablePanelGroup,
+  ResizablePanel,
+  ResizableHandle,
+} from "@/components/ui/resizable";
 
 import { getIntelligentErrorSuggestions } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
@@ -454,10 +459,10 @@ export default function ApiPlayground() {
   }
 
   return (
-    <div className="container mx-auto p-4 sm:p-6 h-full">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-full">
-        <div className="md:col-span-1 h-full">
-          <ApiRequestPanel 
+    <div className="h-full">
+      <ResizablePanelGroup direction="horizontal" className="h-full w-full">
+        <ResizablePanel defaultSize={33} minSize={25}>
+          <ApiRequestPanel
             key={requestConfig.method}
             requestConfig={requestConfig}
             setRequestConfig={setRequestConfig}
@@ -465,34 +470,56 @@ export default function ApiPlayground() {
             onSend={handleSendRequest}
             onReset={handleReset}
           />
-        </div>
-        <div className="md:col-span-2 h-full flex flex-col gap-6">
-            <div className="flex-1 min-h-0">
-                <ServerCodePanel 
-                    serverConfig={serverConfig}
-                    setServerConfig={setServerConfig}
-                    onGenerate={handleGenerateCode}
-                    isDebugging={isDebugging}
-                    onDebug={handleDebug}
-                />
-            </div>
-            <div className="flex-1 min-h-0">
-                <Tabs defaultValue="response" className="h-full flex flex-col">
-                    <TabsList className="justify-start">
-                        <TabsTrigger value="response">Response</TabsTrigger>
-                        <TabsTrigger value="database">Database</TabsTrigger>
-                    </TabsList>
-                    <TabsContent value="response" className="flex-1 overflow-y-auto">
-                        <ResponsePanel response={response} isSending={isSending} />
-                    </TabsContent>
-                    <TabsContent value="database" className="flex-1 overflow-y-auto">
-                        <DatabasePanel database={database} setDatabase={setDatabase} />
-                    </TabsContent>
-                </Tabs>
-            </div>
-        </div>
-      </div>
-      {aiSuggestions && <AiSuggestionDialog open={isSuggestionOpen} onOpenChange={setIsSuggestionOpen} suggestions={aiSuggestions} />}
+        </ResizablePanel>
+        <ResizableHandle withHandle />
+        <ResizablePanel defaultSize={67} minSize={30}>
+          <ResizablePanelGroup direction="vertical">
+            <ResizablePanel defaultSize={50} minSize={30}>
+              <ServerCodePanel
+                serverConfig={serverConfig}
+                setServerConfig={setServerConfig}
+                onGenerate={handleGenerateCode}
+                isDebugging={isDebugging}
+                onDebug={handleDebug}
+              />
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={50} minSize={20}>
+              <Tabs defaultValue="response" className="h-full flex flex-col">
+                <TabsList className="justify-start">
+                  <TabsTrigger value="response">Response</TabsTrigger>
+                  <TabsTrigger value="database">Database</TabsTrigger>
+                </TabsList>
+                <TabsContent
+                  value="response"
+                  className="flex-1 overflow-y-auto mt-0"
+                >
+                  <ResponsePanel
+                    response={response}
+                    isSending={isSending}
+                  />
+                </TabsContent>
+                <TabsContent
+                  value="database"
+                  className="flex-1 overflow-y-auto mt-0"
+                >
+                  <DatabasePanel
+                    database={database}
+                    setDatabase={setDatabase}
+                  />
+                </TabsContent>
+              </Tabs>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </ResizablePanel>
+      </ResizablePanelGroup>
+      {aiSuggestions && (
+        <AiSuggestionDialog
+          open={isSuggestionOpen}
+          onOpenChange={setIsSuggestionOpen}
+          suggestions={aiSuggestions}
+        />
+      )}
     </div>
   );
 }

@@ -31,7 +31,7 @@ export default function ServerCodePanel({
   onDebug
 }: ServerCodePanelProps) {
   return (
-    <Card className="w-full shadow-lg h-full flex flex-col">
+    <Card className="w-full h-full flex flex-col shadow-none">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
