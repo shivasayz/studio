@@ -34,7 +34,7 @@ export default function ServerCodePanel({
   onDebug
 }: ServerCodePanelProps) {
   return (
-    <Card className="w-full max-w-2xl shadow-lg">
+    <Card className="w-full shadow-lg h-full flex flex-col">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -57,9 +57,9 @@ export default function ServerCodePanel({
           </div>
         </div>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1 flex flex-col">
         {isGenerating ? (
-          <div className="space-y-2 h-[260px]">
+          <div className="space-y-2 flex-1">
             <Skeleton className="h-4 w-full" />
             <Skeleton className="h-4 w-[80%]" />
             <Skeleton className="h-4 w-full" />
@@ -69,7 +69,7 @@ export default function ServerCodePanel({
         ) : (
           <Textarea
             placeholder="Your server code will appear here."
-            className="font-code h-[260px] text-sm"
+            className="font-code text-sm flex-1 resize-none"
             value={serverConfig.code}
             onChange={(e) => setServerConfig(prev => ({ ...prev, code: e.target.value }))}
           />

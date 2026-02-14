@@ -4,7 +4,9 @@ import { useState, useEffect, useTransition } from "react";
 import ApiRequestPanel from "./api-request-panel";
 import ServerCodePanel from "./server-code-panel";
 import DatabasePanel from "./database-panel";
-import { Icons } from "./icons";
+import ResponsePanel from "./response-panel";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 import { generateServerCode, getIntelligentErrorSuggestions } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import type { ServerCodeGeneratorInput } from "@/ai/flows/server-code-generator-flow";
@@ -169,37 +171,43 @@ export default function ApiPlayground() {
   }
 
   return (
-    <div className="container mx-auto p-4 sm:p-6 space-y-6">
-      <div className="grid grid-cols-1 lg:grid-cols-3 items-center justify-center gap-6">
-        <div className="lg:col-span-1 flex justify-center">
-            <ApiRequestPanel 
-                requestConfig={requestConfig}
-                setRequestConfig={setRequestConfig}
-                response={response}
-                isSending={isSending}
-                onSend={handleSendRequest}
-                onReset={handleReset}
-            />
+    <div className="container mx-auto p-4 sm:p-6 h-full">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-full">
+        <div className="md:col-span-1 h-full">
+          <ApiRequestPanel 
+            requestConfig={requestConfig}
+            setRequestConfig={setRequestConfig}
+            isSending={isSending}
+            onSend={handleSendRequest}
+            onReset={handleReset}
+          />
         </div>
-        <div className="hidden lg:flex justify-center">
-            <Icons.arrowRight className="w-12 h-12 text-muted-foreground animate-pulse" />
+        <div className="md:col-span-2 h-full flex flex-col gap-6">
+            <div className="flex-[2]">
+                <ServerCodePanel 
+                    serverConfig={serverConfig}
+                    setServerConfig={setServerConfig}
+                    isGenerating={isGenerating}
+                    onGenerate={handleGenerateCode}
+                    isDebugging={isDebugging}
+                    onDebug={handleDebug}
+                />
+            </div>
+            <div className="flex-1">
+                <Tabs defaultValue="response" className="h-full flex flex-col">
+                    <TabsList>
+                        <TabsTrigger value="response">Response</TabsTrigger>
+                        <TabsTrigger value="database">Database</TabsTrigger>
+                    </TabsList>
+                    <TabsContent value="response" className="flex-1 -mt-px">
+                        <ResponsePanel response={response} isSending={isSending} />
+                    </TabsContent>
+                    <TabsContent value="database" className="flex-1 -mt-px">
+                        <DatabasePanel database={database} />
+                    </TabsContent>
+                </Tabs>
+            </div>
         </div>
-        <div className="lg:col-span-1 flex justify-center">
-            <ServerCodePanel 
-                serverConfig={serverConfig}
-                setServerConfig={setServerConfig}
-                isGenerating={isGenerating}
-                onGenerate={handleGenerateCode}
-                isDebugging={isDebugging}
-                onDebug={handleDebug}
-            />
-        </div>
-      </div>
-      <div className="flex justify-center">
-        <Icons.arrowRight className="w-12 h-12 text-muted-foreground rotate-90 lg:rotate-0 animate-pulse" />
-      </div>
-      <div className="flex justify-center">
-        <DatabasePanel database={database} />
       </div>
       {aiSuggestions && <AiSuggestionDialog open={isSuggestionOpen} onOpenChange={setIsSuggestionOpen} suggestions={aiSuggestions} />}
     </div>

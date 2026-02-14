@@ -1,6 +1,5 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,7 +9,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Icons } from "./icons";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Badge } from "@/components/ui/badge";
 
 type Header = { key: string; value: string };
 
@@ -21,32 +19,20 @@ type ApiRequestPanelProps = {
     headers: Header[];
     body: string;
   };
-  setRequestConfig: React.Dispatch<React.SetStateAction<typeof a.requestConfig>>;
-  response: {
-    status: number;
-    statusText: string;
-    headers: Record<string, string>;
-    body: string;
-  };
+  setRequestConfig: React.Dispatch<React.SetStateAction<ApiRequestPanelProps['requestConfig']>>;
   isSending: boolean;
   onSend: () => void;
   onReset: () => void;
 };
-// Alias for type reference
-const a: ApiRequestPanelProps = {} as ApiRequestPanelProps;
-
 
 export default function ApiRequestPanel({
   requestConfig,
   setRequestConfig,
-  response,
   isSending,
   onSend,
   onReset
 }: ApiRequestPanelProps) {
-  const [activeTab, setActiveTab] = useState("request");
-  const [copySuccess, setCopySuccess] = useState(false);
-
+  
   const handleHeaderChange = (index: number, field: "key" | "value", value: string) => {
     const newHeaders = [...requestConfig.headers];
     newHeaders[index][field] = value;
@@ -62,41 +48,15 @@ export default function ApiRequestPanel({
     setRequestConfig(prev => ({ ...prev, headers: newHeaders }));
   };
 
-  const handleCopy = () => {
-    if (response.body) {
-      navigator.clipboard.writeText(response.body);
-      setCopySuccess(true);
-      setTimeout(() => setCopySuccess(false), 2000);
-    }
-  };
-  
-  useEffect(() => {
-    if (response.status > 0) {
-      setActiveTab("response");
-    }
-  }, [response.status]);
-
-  const getStatusBadgeVariant = (status: number) => {
-    if (status >= 200 && status < 300) return "bg-accent text-accent-foreground";
-    if (status >= 400) return "bg-destructive text-destructive-foreground";
-    return "bg-secondary";
-  };
-
   return (
-    <Card className="w-full max-w-2xl shadow-lg">
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <CardHeader className="flex-row items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Icons.api className="w-6 h-6" />
-            <CardTitle>API Request</CardTitle>
-          </div>
-          <TabsList>
-            <TabsTrigger value="request">Request</TabsTrigger>
-            <TabsTrigger value="response">Response</TabsTrigger>
-          </TabsList>
-        </CardHeader>
-        <CardContent>
-          <TabsContent value="request" className="space-y-4">
+    <Card className="w-full max-w-2xl shadow-lg h-full flex flex-col">
+      <CardHeader>
+        <div className="flex items-center gap-2">
+          <Icons.api className="w-6 h-6" />
+          <CardTitle>API Request</CardTitle>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4 flex-1">
             <div className="flex gap-2">
               <div className="w-1/3">
                 <Label htmlFor="method">Method</Label>
@@ -161,63 +121,21 @@ export default function ApiRequestPanel({
                 <TabsContent value="body" className="mt-4">
                   <Textarea
                     placeholder='{ "key": "value" }'
-                    className="font-code h-40"
+                    className="font-code h-40 resize-none"
                     value={requestConfig.body}
                     onChange={(e) => setRequestConfig(prev => ({ ...prev, body: e.target.value }))}
                   />
                 </TabsContent>
               )}
             </Tabs>
-          </TabsContent>
-
-          <TabsContent value="response" className="space-y-2">
-            {response.status === 0 && !isSending ? (
-              <div className="text-center text-muted-foreground py-10">
-                <p>Send a request to see the response here.</p>
-              </div>
-            ) : isSending ? (
-                <div className="flex items-center justify-center py-10">
-                    <Icons.spinner className="w-8 h-8 animate-spin text-primary" />
-                </div>
-            ) : (
-              <>
-                <div className="flex items-center gap-4">
-                    <p className="text-sm text-muted-foreground">Status</p>
-                    <Badge variant="outline" className={getStatusBadgeVariant(response.status)}>
-                        {response.status} {response.statusText}
-                    </Badge>
-                </div>
-                <Tabs defaultValue="body" className="w-full">
-                  <TabsList>
-                    <TabsTrigger value="body">Body</TabsTrigger>
-                    <TabsTrigger value="headers">Headers</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="body" className="mt-4 relative">
-                    <ScrollArea className="h-48">
-                        <pre className="text-sm font-code p-2 rounded-md bg-muted/50 whitespace-pre-wrap">{response.body}</pre>
-                    </ScrollArea>
-                    <Button variant="ghost" size="icon" className="absolute top-0 right-0" onClick={handleCopy}>
-                      {copySuccess ? <Icons.check className="w-4 h-4 text-accent" /> : <Icons.clipboard className="w-4 h-4" />}
-                    </Button>
-                  </TabsContent>
-                  <TabsContent value="headers" className="mt-4">
-                  <ScrollArea className="h-48">
-                    <pre className="text-sm font-code p-2 rounded-md bg-muted/50">{JSON.stringify(response.headers, null, 2)}</pre>
-                  </ScrollArea>
-                  </TabsContent>
-                </Tabs>
-              </>
-            )}
-          </TabsContent>
-        </CardContent>
-        <CardFooter className="flex justify-between">
+      </CardContent>
+      <CardFooter className="flex justify-between">
             <Button variant="outline" onClick={onReset}>Reset</Button>
             <Button onClick={onSend} disabled={isSending}>
                 {isSending ? <Icons.spinner className="animate-spin mr-2" /> : <Icons.send className="mr-2" />}
                 Send Request
             </Button>
         </CardFooter>
-      </Tabs>
     </Card>
   );
 }

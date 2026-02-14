@@ -3,9 +3,9 @@ import Header from "@/app/components/header";
 
 export default function Home() {
   return (
-    <div className="flex flex-col min-h-screen bg-background">
+    <div className="flex flex-col h-screen bg-background">
       <Header />
-      <main className="flex-1">
+      <main className="flex-1 overflow-hidden">
         <ApiPlayground />
       </main>
     </div>
