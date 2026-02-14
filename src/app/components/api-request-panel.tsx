@@ -115,13 +115,13 @@ export default function ApiRequestPanel({
                             placeholder="Key"
                             value={header.key}
                             onChange={(e) => handleHeaderChange(index, "key", e.target.value)}
-                            className="font-code"
+                            className="font-code h-9"
                           />
                           <Input
                             placeholder="Value"
                             value={header.value}
                             onChange={(e) => handleHeaderChange(index, "value", e.target.value)}
-                            className="font-code"
+                            className="font-code h-9"
                           />
                           <Button variant="ghost" size="icon" onClick={() => removeHeader(index)} disabled={requestConfig.headers.length === 1}>
                             <Icons.trash className="w-4 h-4" />

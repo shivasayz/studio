@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
 import {
   Table,
   TableBody,
@@ -15,7 +15,7 @@ import { Icons } from "./icons";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 
-type User = { id: number; name: string; email: string };
+type User = { id: number; name: string; email: string; [key: string]: any };
 
 type DatabasePanelProps = {
   database: {
@@ -26,7 +26,27 @@ type DatabasePanelProps = {
 
 export default function DatabasePanel({ database, setDatabase }: DatabasePanelProps) {
   const users = database.users || [];
-  const columns = users.length > 0 ? Object.keys(users[0]) : ['id', 'name', 'email'];
+
+  const columns = React.useMemo(() => {
+    const allKeys = users.reduce<string[]>((keys, user) => {
+        Object.keys(user).forEach(key => {
+            if (!keys.includes(key)) {
+                keys.push(key);
+            }
+        });
+        return keys;
+    }, []);
+
+    if (allKeys.length === 0) return ['id', 'name', 'email'];
+
+    // Make sure id is first if it exists
+    if (allKeys.includes('id')) {
+        return ['id', ...allKeys.filter(k => k !== 'id')];
+    }
+
+    return allKeys;
+  }, [users]);
+
 
   const [isAdding, setIsAdding] = useState(false);
   const [name, setName] = useState('');
@@ -70,7 +90,7 @@ export default function DatabasePanel({ database, setDatabase }: DatabasePanelPr
                 <TableRow key={user.id}>
                   {columns.map((col) => (
                     <TableCell key={col}>
-                      {user[col as keyof typeof user]}
+                      {(user as any)[col] != null ? String((user as any)[col]) : <span className="text-muted-foreground italic">null</span>}
                     </TableCell>
                   ))}
                 </TableRow>

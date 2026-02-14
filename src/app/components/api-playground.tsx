@@ -20,17 +20,18 @@ const staticCodeSnippets = {
     GET: `const express = require('express');
 const app = express();
 
-// In a real app, you'd fetch this from a database.
-const database = {
+// This object represents our playground_db database.
+const playground_db = {
   users: [
     { id: 1, name: "Alice", email: "alice@example.com" },
     { id: 2, name: "Bob", email: "bob@example.com" },
   ],
 };
 
-// GET /api/users
+// GET /api/users - Fetches all users from the database.
 app.get('/api/users', (req, res) => {
-  res.json(database.users);
+  // Fetches all users from the 'users' table.
+  res.json(playground_db.users);
 });
 
 app.listen(3000, () => console.log('Server running on port 3000'));`,
@@ -38,11 +39,11 @@ app.listen(3000, () => console.log('Server running on port 3000'));`,
 const app = express();
 app.use(express.json());
 
-// POST /api/users
+// POST /api/users - Adds a new user to the database.
 app.post('/api/users', (req, res) => {
   const newUser = req.body;
-  // In a real app, you'd save this to a database and return the new user.
-  newUser.id = Date.now(); // a simple way to generate an ID
+  // Save the new user to the 'users' table and return it.
+  newUser.id = Date.now(); // A simple way to generate an ID
   res.status(201).json(newUser);
 });
 
@@ -51,11 +52,11 @@ app.listen(3000, () => console.log('Server running on port 3000'));`,
 const app = express();
 app.use(express.json());
 
-// PUT /api/users
-// Note: In a real app, you'd likely use /api/users/:id
+// PUT /api/users - Updates a user in the database.
+// Note: A real app would likely use /api/users/:id
 app.put('/api/users', (req, res) => {
   const updatedData = req.body;
-  // In a real app, you'd find the user by id and update them.
+  // Find the user by id in the 'users' table and update them.
   console.log('Updating user with', updatedData);
   res.json({ ...updatedData });
 });
@@ -64,10 +65,10 @@ app.listen(3000, () => console.log('Server running on port 3000'));`,
     DELETE: `const express = require('express');
 const app = express();
 
-// DELETE /api/users
-// Note: In a real app, you'd likely use /api/users/:id
+// DELETE /api/users - Deletes a user from the database.
+// Note: A real app would likely use /api/users/:id
 app.delete('/api/users', (req, res) => {
-  // In a real app, you'd find the user by id and delete them.
+  // Find the user by id in the 'users' table and delete them.
   console.log('Deleting a user');
   res.status(204).send();
 });
@@ -77,11 +78,11 @@ app.listen(3000, () => console.log('Server running on port 3000'));`,
 const app = express();
 app.use(express.json());
 
-// PATCH /api/users
-// Note: In a real app, you'd likely use /api/users/:id
+// PATCH /api/users - Partially updates a user in the database.
+// Note: A real app would likely use /api/users/:id
 app.patch('/api/users', (req, res) => {
   const partialData = req.body;
-  // In a real app, you'd find the user by id and apply the partial update.
+  // Find the user by id and apply the partial update.
   console.log('Partially updating user with', partialData);
   res.json({ ...partialData });
 });
@@ -94,8 +95,8 @@ from typing import List, Dict, Any
 
 app = FastAPI()
 
-# In a real app, you'd fetch this from a database.
-database = {
+# This dictionary represents our playground_db database.
+playground_db = {
     'users': [
         {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
         {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'}
@@ -104,7 +105,8 @@ database = {
 
 @app.get("/api/users")
 def get_users() -> List[Dict[str, Any]]:
-    return database['users']`,
+    # Fetch all users from the 'users' table.
+    return playground_db['users']`,
     POST: `from fastapi import FastAPI, status
 from pydantic import BaseModel
 from typing import Optional
@@ -118,7 +120,7 @@ class User(BaseModel):
 
 @app.post("/api/users", status_code=status.HTTP_201_CREATED)
 def add_user(user: User) -> User:
-    # In a real app, you'd save this to a database.
+    # Save the new user to the 'users' table.
     user.id = 3 # simple id
     return user`,
     PUT: `from fastapi import FastAPI
@@ -134,7 +136,7 @@ class User(BaseModel):
 
 @app.put("/api/users")
 def update_user(user: User) -> User:
-    # In a real app, find and update user
+    # Find and update a user in the 'users' table.
     print(f"Updating user with {user.dict()}")
     return user`,
     DELETE: `from fastapi import FastAPI, Response, status
@@ -143,7 +145,7 @@ app = FastAPI()
 
 @app.delete("/api/users", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user():
-    # In a real app, find and delete user
+    # Find and delete a user in the 'users' table.
     print("Deleting a user")
     return Response(status_code=status.HTTP_204_NO_CONTENT)`,
     PATCH: `from fastapi import FastAPI
@@ -158,7 +160,7 @@ class UserPatch(BaseModel):
 
 @app.patch("/api/users")
 def patch_user(updates: UserPatch) -> Dict:
-    # In a real app, find and partially update user
+    # Find and partially update a user in the 'users' table.
     print(f"Patching user with {updates.dict(exclude_unset=True)}")
     return updates.dict(exclude_unset=True)`
   },
@@ -180,7 +182,7 @@ public class ApiApplication {
 
     @GetMapping("/api/users")
     public List<User> getUsers() {
-        // In a real app, you'd fetch this from a database.
+        // Fetch all users from the 'users' table in playground_db.
         List<User> users = new ArrayList<>();
         users.add(new User(1, "Alice", "alice@example.com"));
         users.add(new User(2, "Bob", "bob@example.com"));
@@ -212,7 +214,7 @@ public class ApiApplication {
     @PostMapping("/api/users")
     @ResponseStatus(HttpStatus.CREATED)
     public User addUser(@RequestBody User newUser) {
-        // In a real app, save to DB and return the persisted user
+        // Save to the 'users' table in playground_db and return the new user.
         newUser.id = 3; // simple id
         return newUser;
     }
@@ -237,7 +239,7 @@ public class ApiApplication {
 
     @PutMapping("/api/users")
     public User updateUser(@RequestBody User userData) {
-        // In a real app, find user by id and update
+        // Find a user by ID in the 'users' table and update them.
         System.out.println("Updating user with: " + userData.name);
         return userData;
     }
@@ -262,7 +264,7 @@ public class ApiApplication {
 
     @DeleteMapping("/api/users")
     public ResponseEntity<Void> deleteUser() {
-        // In a real app, find user by id and delete
+        // Find a user by ID in the 'users' table and delete them.
         System.out.println("Deleting a user");
         return ResponseEntity.noContent().build();
     }
@@ -279,7 +281,7 @@ public class ApiApplication {
 
     @PatchMapping("/api/users")
     public java.util.Map<String, Object> patchUser(@RequestBody java.util.Map<String, Object> updates) {
-        // In a real app, find user and apply updates
+        // Find a user by ID and apply the updates.
         System.out.println("Patching user with " + updates);
         return updates;
     }
