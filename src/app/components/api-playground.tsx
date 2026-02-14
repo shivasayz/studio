@@ -482,10 +482,10 @@ export default function ApiPlayground() {
                         <TabsTrigger value="response">Response</TabsTrigger>
                         <TabsTrigger value="database">Database</TabsTrigger>
                     </TabsList>
-                    <TabsContent value="response" className="flex-1 mt-2 overflow-y-auto">
+                    <TabsContent value="response" className="flex-1 overflow-y-auto">
                         <ResponsePanel response={response} isSending={isSending} />
                     </TabsContent>
-                    <TabsContent value="database" className="flex-1 mt-2 overflow-y-auto">
+                    <TabsContent value="database" className="flex-1 overflow-y-auto">
                         <DatabasePanel database={database} setDatabase={setDatabase} />
                     </TabsContent>
                 </Tabs>

@@ -28,6 +28,7 @@ export default function DatabasePanel({ database, setDatabase }: DatabasePanelPr
   const users = database.users || [];
   const columns = users.length > 0 ? Object.keys(users[0]) : ['id', 'name', 'email'];
 
+  const [isAdding, setIsAdding] = useState(false);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
 
@@ -35,6 +36,13 @@ export default function DatabasePanel({ database, setDatabase }: DatabasePanelPr
     if (!name || !email) return;
     const newId = (users.length > 0 ? Math.max(...users.map(u => u.id)) : 0) + 1;
     setDatabase(prevDb => ({ users: [...prevDb.users, { id: newId, name, email }] }));
+    setName('');
+    setEmail('');
+    setIsAdding(false);
+  }
+
+  const handleCancel = () => {
+    setIsAdding(false);
     setName('');
     setEmail('');
   }
@@ -77,20 +85,35 @@ export default function DatabasePanel({ database, setDatabase }: DatabasePanelPr
             </TableBody>
           </Table>
         </ScrollArea>
-        <div className="mt-4 flex gap-2 items-center">
-            <Input 
-                placeholder="Name" 
-                value={name} 
-                onChange={(e) => setName(e.target.value)}
-                className="h-9"
-            />
-            <Input 
-                placeholder="Email" 
-                value={email} 
-                onChange={(e) => setEmail(e.target.value)}
-                className="h-9"
-            />
-            <Button onClick={handleAddUser} size="sm">Add User</Button>
+        <div className="mt-4">
+          {!isAdding ? (
+            <Button onClick={() => setIsAdding(true)} size="sm" className="w-full">
+                <Icons.plus className="mr-2" />
+                Add User
+            </Button>
+          ) : (
+            <div className="p-3 border rounded-lg space-y-3 bg-muted/50">
+              <h4 className="font-medium text-center text-sm">Add New User</h4>
+              <div className="flex gap-2 items-center">
+                <Input 
+                    placeholder="Name" 
+                    value={name} 
+                    onChange={(e) => setName(e.target.value)}
+                    className="h-9"
+                />
+                <Input 
+                    placeholder="Email" 
+                    value={email} 
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="h-9"
+                />
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button onClick={handleCancel} size="sm" variant="ghost">Cancel</Button>
+                <Button onClick={handleAddUser} size="sm">Save</Button>
+              </div>
+            </div>
+          )}
         </div>
       </CardContent>
     </Card>
