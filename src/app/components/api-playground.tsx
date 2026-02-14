@@ -5,7 +5,6 @@ import ApiRequestPanel from "./api-request-panel";
 import ServerCodePanel from "./server-code-panel";
 import DatabasePanel from "./database-panel";
 import ResponsePanel from "./response-panel";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   ResizablePanelGroup,
   ResizablePanel,
@@ -316,11 +315,16 @@ export default function ApiPlayground() {
   const [isDebugging, startDebuggingTransition] = useTransition();
   const [aiSuggestions, setAiSuggestions] = useState<IntelligentErrorSuggestionsOutput | null>(null);
   const [isSuggestionOpen, setIsSuggestionOpen] = useState(false);
+  const [panelGroupKey, setPanelGroupKey] = useState(Date.now());
 
 
   const { toast } = useToast();
 
   const handleGenerateCode = (language: string) => {
+    if (language === "App Logs") {
+        setServerConfig({ language, code: "// App logs will appear here after a request is made..." });
+        return;
+    }
     const method = requestConfig.method as keyof typeof staticCodeSnippets['Node.js Express'];
     const lang = language as keyof typeof staticCodeSnippets;
     const code = staticCodeSnippets[lang][method];
@@ -450,8 +454,8 @@ export default function ApiPlayground() {
     setRequestConfig(defaultRequest);
     setDatabase(defaultDatabase);
     setServerConfig(defaultServer);
-    handleGenerateCode(defaultServer.language);
     setResponse({ status: 0, statusText: "", headers: {}, body: "" });
+    setPanelGroupKey(Date.now());
     toast({
         title: "Playground Reset",
         description: "The playground has been reset to its initial state.",
@@ -460,21 +464,29 @@ export default function ApiPlayground() {
 
   return (
     <div className="h-full">
-      <ResizablePanelGroup direction="horizontal" className="h-full w-full">
-        <ResizablePanel defaultSize={33} minSize={25}>
-          <ApiRequestPanel
-            key={requestConfig.method}
-            requestConfig={requestConfig}
-            setRequestConfig={setRequestConfig}
-            isSending={isSending}
-            onSend={handleSendRequest}
-            onReset={handleReset}
-          />
+      <ResizablePanelGroup direction="horizontal" className="h-full w-full" key={panelGroupKey}>
+        <ResizablePanel defaultSize={35} minSize={25}>
+          <ResizablePanelGroup direction="vertical">
+            <ResizablePanel defaultSize={55} minSize={30}>
+              <ApiRequestPanel
+                key={requestConfig.method}
+                requestConfig={requestConfig}
+                setRequestConfig={setRequestConfig}
+                isSending={isSending}
+                onSend={handleSendRequest}
+                onReset={handleReset}
+              />
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={45} minSize={20}>
+              <ResponsePanel response={response} isSending={isSending} />
+            </ResizablePanel>
+          </ResizablePanelGroup>
         </ResizablePanel>
         <ResizableHandle withHandle />
-        <ResizablePanel defaultSize={67} minSize={30}>
+        <ResizablePanel defaultSize={65} minSize={30}>
           <ResizablePanelGroup direction="vertical">
-            <ResizablePanel defaultSize={50} minSize={30}>
+            <ResizablePanel defaultSize={55} minSize={30}>
               <ServerCodePanel
                 serverConfig={serverConfig}
                 setServerConfig={setServerConfig}
@@ -484,31 +496,11 @@ export default function ApiPlayground() {
               />
             </ResizablePanel>
             <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={50} minSize={20}>
-              <Tabs defaultValue="response" className="h-full flex flex-col">
-                <TabsList className="justify-start">
-                  <TabsTrigger value="response">Response</TabsTrigger>
-                  <TabsTrigger value="database">Database</TabsTrigger>
-                </TabsList>
-                <TabsContent
-                  value="response"
-                  className="flex-1 overflow-y-auto mt-0"
-                >
-                  <ResponsePanel
-                    response={response}
-                    isSending={isSending}
-                  />
-                </TabsContent>
-                <TabsContent
-                  value="database"
-                  className="flex-1 overflow-y-auto mt-0"
-                >
-                  <DatabasePanel
-                    database={database}
-                    setDatabase={setDatabase}
-                  />
-                </TabsContent>
-              </Tabs>
+            <ResizablePanel defaultSize={45} minSize={20}>
+              <DatabasePanel
+                database={database}
+                setDatabase={setDatabase}
+              />
             </ResizablePanel>
           </ResizablePanelGroup>
         </ResizablePanel>

@@ -50,10 +50,10 @@ export default function DatabasePanel({ database, setDatabase }: DatabasePanelPr
   return (
     <Card className="w-full h-full flex flex-col shadow-none border-none">
       <CardHeader>
-        <div className="flex items-center gap-2">
-          <Icons.database className="w-6 h-6" />
-          <CardTitle>Database</CardTitle>
-        </div>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <Icons.database className="w-5 h-5" />
+          Database
+        </CardTitle>
       </CardHeader>
       <CardContent className="flex-1 flex flex-col min-h-0">
         <ScrollArea className="flex-grow">

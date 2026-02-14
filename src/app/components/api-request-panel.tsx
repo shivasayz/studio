@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,12 +62,12 @@ export default function ApiRequestPanel({
   return (
     <Card className="w-full h-full flex flex-col shadow-none">
       <CardHeader>
-        <div className="flex items-center gap-2">
-          <Icons.api className="w-6 h-6" />
-          <CardTitle>API Request</CardTitle>
-        </div>
+        <CardTitle className="flex items-center gap-2 text-lg">
+          <Icons.api className="w-5 h-5" />
+          API Request
+        </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4 flex-1">
+      <CardContent className="space-y-4 flex-1 overflow-y-auto">
             <div className="flex gap-2">
               <div className="w-1/3">
                 <Label htmlFor="method">Method</Label>
@@ -101,11 +101,11 @@ export default function ApiRequestPanel({
             </div>
 
             <div className="space-y-4">
-              <Accordion type="single" collapsible className="w-full">
+              <Accordion type="single" collapsible className="w-full" defaultValue='headers'>
                 <AccordionItem value="headers">
                   <AccordionTrigger className="py-2 text-sm font-medium">Headers</AccordionTrigger>
                   <AccordionContent>
-                    <ScrollArea className="h-40 pr-4">
+                    <ScrollArea className="pr-4">
                       <div className="space-y-2">
                       {requestConfig.headers.map((header, index) => (
                         <div key={index} className="flex items-center gap-2">

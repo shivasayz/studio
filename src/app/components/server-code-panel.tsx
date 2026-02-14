@@ -20,7 +20,8 @@ type ServerCodePanelProps = {
 const languages = [
   "Node.js Express",
   "Python Flask",
-  "Java Spring Boot"
+  "Java Spring Boot",
+  "App Logs"
 ];
 
 export default function ServerCodePanel({
@@ -34,10 +35,10 @@ export default function ServerCodePanel({
     <Card className="w-full h-full flex flex-col shadow-none">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Icons.server className="w-6 h-6" />
-            <CardTitle>Server Code</CardTitle>
-          </div>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Icons.server className="w-5 h-5" />
+            Server
+          </CardTitle>
           <div className="w-[180px]">
             <Select
               value={serverConfig.language}
