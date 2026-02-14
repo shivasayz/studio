@@ -48,7 +48,7 @@ export default function DatabasePanel({ database, setDatabase }: DatabasePanelPr
   }
 
   return (
-    <Card className="w-full h-full flex flex-col shadow-none border-t-0 rounded-t-none">
+    <Card className="w-full h-full flex flex-col shadow-none">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-lg">
           <Icons.database className="w-5 h-5" />
@@ -87,7 +87,7 @@ export default function DatabasePanel({ database, setDatabase }: DatabasePanelPr
         </ScrollArea>
         <div className="mt-4">
           {!isAdding ? (
-            <Button onClick={() => setIsAdding(true)} size="sm" className="w-full">
+            <Button onClick={() => setIsAdding(true)} size="sm">
                 <Icons.plus className="mr-2" />
                 Add Data
             </Button>
