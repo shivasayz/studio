@@ -11,7 +11,9 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const ServerCodeGeneratorInputSchema = z.object({
-  requestType: z.enum(['GET', 'POST']).describe('The type of HTTP request (GET or POST).'),
+  requestType: z
+    .enum(['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
+    .describe('The type of HTTP request (GET, POST, PUT, DELETE, PATCH).'),
   language: z
     .string()
     .describe(
@@ -19,7 +21,7 @@ const ServerCodeGeneratorInputSchema = z.object({
     ),
   endpoint: z.string().describe('The API endpoint to handle (e.g., "/users", "/products").'),
   payloadExample:
-    z.string().optional().describe('An example of the request payload (required for POST requests).'),
+    z.string().optional().describe('An example of the request payload (required for POST/PUT/PATCH requests).'),
   databaseAction:
     z.string().describe('A description of the database interaction (e.g., "retrieve all users", "insert new user into the database").'),
 });
@@ -47,6 +49,7 @@ Instructions:
 - Create a simple server application or route handler.
 - Implement the handling for the '{{{requestType}}}' request method.
 - The endpoint should be '{{{endpoint}}}'.
+- For endpoints with path parameters like /users/:id, show how to access the ID.
 - Show how to access request parameters, headers, or body if applicable.
 - Include a placeholder for the database interaction based on the 'databaseAction' description.
 - The code should be clear, concise, and easy for a beginner to understand.
@@ -61,19 +64,24 @@ Example Payload: {{{payloadExample}}}
 {{/if}}
 Database Interaction: {{{databaseAction}}}
 
-Example:
-// For Node.js Express, GET /users
+Example for Node.js Express, PUT /users/1:
 /*
 const express = require('express');
 const app = express();
+app.use(express.json());
 
-app.get('/users', async (req, res) => {
+app.put('/users/:id', async (req, res) => {
   try {
-    // Simulate database retrieval: retrieve all users
-    const users = [{id: 1, name: 'Alice'}, {id: 2, name: 'Bob'}]; // Replace with actual database call
-    res.status(200).json(users);
+    const userId = req.params.id;
+    const updatedUserData = req.body;
+
+    // Simulate database update: update user with id
+    console.log(\`Updating user \${userId} with data:\`, updatedUserData); // Replace with actual database call
+    
+    // Assuming user was found and updated
+    res.status(200).json({ id: userId, ...updatedUserData });
   } catch (error) {
-    console.error('Error retrieving users:', error);
+    console.error('Error updating user:', error);
     res.status(500).send('Internal Server Error');
   }
 });
@@ -81,32 +89,6 @@ app.get('/users', async (req, res) => {
 app.listen(3000, () => {
   console.log('Server running on port 3000');
 });
-*/
-
-Example:
-// For Python Flask, POST /products
-/*
-from flask import Flask, request, jsonify
-
-app = Flask(__name__)
-
-@app.route('/products', methods=['POST'])
-def add_product():
-    try:
-        data = request.get_json()
-        product_name = data.get('name')
-        product_price = data.get('price')
-
-        # Simulate database insertion: insert new product into the database
-        print(f"Inserting product: {{product_name}}, price: {{product_price}}") # Replace with actual database insert
-        
-        return jsonify({"message": "Product added successfully", "product": {"name": product_name, "price": product_price}}), 201
-    except Exception as e:
-        print(f"Error adding product: {e}")
-        return jsonify({"error": "Internal Server Error"}), 500
-
-if __name__ == '__main__':
-    app.run(debug=True)
 */
 
 Generated Code:

@@ -1,14 +1,15 @@
 "use client";
 
+import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { Icons } from "./icons";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 
 type Header = { key: string; value: string };
 
@@ -24,6 +25,16 @@ type ApiRequestPanelProps = {
   onSend: () => void;
   onReset: () => void;
 };
+
+const methodStyles: { [key: string]: string } = {
+  GET: "text-green-700 dark:text-green-400 font-semibold",
+  POST: "text-orange-700 dark:text-orange-400 font-semibold",
+  PUT: "text-blue-700 dark:text-blue-400 font-semibold",
+  DELETE: "text-red-700 dark:text-red-400 font-semibold",
+  PATCH: "text-violet-700 dark:text-violet-400 font-semibold",
+};
+
+const allMethods = ["GET", "POST", "PUT", "DELETE", "PATCH"];
 
 export default function ApiRequestPanel({
   requestConfig,
@@ -62,14 +73,19 @@ export default function ApiRequestPanel({
                 <Label htmlFor="method">Method</Label>
                 <Select
                   value={requestConfig.method}
-                  onValueChange={(value) => setRequestConfig(prev => ({ ...prev, method: value }))}
+                  onValueChange={(value) => {
+                    setRequestConfig(prev => ({ ...prev, method: value }));
+                  }}
                 >
-                  <SelectTrigger id="method">
+                  <SelectTrigger id="method" className={methodStyles[requestConfig.method]}>
                     <SelectValue placeholder="Method" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="GET">GET</SelectItem>
-                    <SelectItem value="POST">POST</SelectItem>
+                    {allMethods.map(method => (
+                      <SelectItem key={method} value={method} className={methodStyles[method]}>
+                        {method}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
@@ -84,50 +100,54 @@ export default function ApiRequestPanel({
               </div>
             </div>
 
-            <Tabs defaultValue="headers" className="w-full">
-              <TabsList>
-                <TabsTrigger value="headers">Headers</TabsTrigger>
-                {requestConfig.method === "POST" && <TabsTrigger value="body">Body</TabsTrigger>}
-              </TabsList>
-              <TabsContent value="headers" className="mt-4">
-                <ScrollArea className="h-40">
-                  <div className="space-y-2 pr-4">
-                  {requestConfig.headers.map((header, index) => (
-                    <div key={index} className="flex items-center gap-2">
-                      <Input
-                        placeholder="Key"
-                        value={header.key}
-                        onChange={(e) => handleHeaderChange(index, "key", e.target.value)}
-                        className="font-code"
-                      />
-                      <Input
-                        placeholder="Value"
-                        value={header.value}
-                        onChange={(e) => handleHeaderChange(index, "value", e.target.value)}
-                        className="font-code"
-                      />
-                      <Button variant="ghost" size="icon" onClick={() => removeHeader(index)} disabled={requestConfig.headers.length === 1}>
-                        <Icons.trash className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  ))}
-                  </div>
-                </ScrollArea>
-                 <Button variant="outline" size="sm" onClick={addHeader} className="mt-2">
-                  <Icons.plus className="mr-2 h-4 w-4" /> Add Header
-                </Button>
-              </TabsContent>
-              {requestConfig.method === "POST" && (
-                <TabsContent value="body" className="mt-4">
+            <div className="space-y-4">
+              <Accordion type="single" collapsible className="w-full">
+                <AccordionItem value="headers">
+                  <AccordionTrigger className="py-2 text-sm font-medium">Headers</AccordionTrigger>
+                  <AccordionContent>
+                    <ScrollArea className="h-40 pr-4">
+                      <div className="space-y-2">
+                      {requestConfig.headers.map((header, index) => (
+                        <div key={index} className="flex items-center gap-2">
+                          <Input
+                            placeholder="Key"
+                            value={header.key}
+                            onChange={(e) => handleHeaderChange(index, "key", e.target.value)}
+                            className="font-code"
+                          />
+                          <Input
+                            placeholder="Value"
+                            value={header.value}
+                            onChange={(e) => handleHeaderChange(index, "value", e.target.value)}
+                            className="font-code"
+                          />
+                          <Button variant="ghost" size="icon" onClick={() => removeHeader(index)} disabled={requestConfig.headers.length === 1}>
+                            <Icons.trash className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ))}
+                      </div>
+                    </ScrollArea>
+                    <Button variant="outline" size="sm" onClick={addHeader} className="mt-2">
+                      <Icons.plus className="mr-2 h-4 w-4" /> Add Header
+                    </Button>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+
+              {['POST', 'PUT', 'PATCH'].includes(requestConfig.method) && (
+                <div>
+                  <Label htmlFor="body">Body</Label>
                   <Textarea
+                    id="body"
                     placeholder='{ "key": "value" }'
-                    className="font-code h-40 resize-none"
+                    className="font-code h-40 resize-none mt-2"
                     value={requestConfig.body}
                     onChange={(e) => setRequestConfig(prev => ({ ...prev, body: e.target.value }))}
                   />
-                </TabsContent>
+                </div>
               )}
-            </Tabs>
+            </div>
       </CardContent>
       <CardFooter className="flex justify-between">
             <Button variant="outline" onClick={onReset}>Reset</Button>

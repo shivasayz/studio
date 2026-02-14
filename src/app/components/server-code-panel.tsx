@@ -59,17 +59,17 @@ export default function ServerCodePanel({
       </CardHeader>
       <CardContent className="flex-1 flex flex-col">
         {isGenerating ? (
-          <div className="space-y-2 flex-1">
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-[80%]" />
-            <Skeleton className="h-4 w-full" />
-            <Skeleton className="h-4 w-[60%]" />
-            <Skeleton className="h-4 w-[90%]" />
+          <div className="space-y-2 flex-1 p-3 bg-slate-950 rounded-md">
+            <Skeleton className="h-4 w-full bg-slate-800" />
+            <Skeleton className="h-4 w-[80%] bg-slate-800" />
+            <Skeleton className="h-4 w-full bg-slate-800" />
+            <Skeleton className="h-4 w-[60%] bg-slate-800" />
+            <Skeleton className="h-4 w-[90%] bg-slate-800" />
           </div>
         ) : (
           <Textarea
             placeholder="Your server code will appear here."
-            className="font-code text-sm flex-1 resize-none"
+            className="font-code text-sm flex-1 resize-none bg-slate-950 text-slate-200 border-slate-800 focus-visible:ring-primary focus-visible:ring-offset-0 focus-visible:ring-offset-slate-950"
             value={serverConfig.code}
             onChange={(e) => setServerConfig(prev => ({ ...prev, code: e.target.value }))}
           />

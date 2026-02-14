@@ -7,7 +7,8 @@ import DatabasePanel from "./database-panel";
 import ResponsePanel from "./response-panel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-import { generateServerCode, getIntelligentErrorSuggestions } from "@/lib/actions";
+import { generateServerCode } from "@/lib/actions";
+import { getIntelligentErrorSuggestions } from "@/lib/actions";
 import { useToast } from "@/hooks/use-toast";
 import type { ServerCodeGeneratorInput } from "@/ai/flows/server-code-generator-flow";
 import type { IntelligentErrorSuggestionsOutput } from "@/ai/flows/intelligent-error-suggestions-flow";
@@ -50,13 +51,24 @@ export default function ApiPlayground() {
     setServerConfig(prev => ({...prev, language}));
     startGeneratingTransition(async () => {
       try {
-        const payload = requestConfig.method === 'POST' ? requestConfig.body : undefined;
+        const payload = ['POST', 'PUT', 'PATCH'].includes(requestConfig.method) ? requestConfig.body : undefined;
+        let action = 'interact with the database';
+        let endpoint = requestConfig.url;
+
+        switch (requestConfig.method) {
+            case 'GET': action = endpoint.includes('/:id') ? 'retrieve a single user' : 'retrieve all users'; break;
+            case 'POST': action = 'insert new user into the database'; break;
+            case 'PUT': action = 'update a user in the database'; break;
+            case 'DELETE': action = 'delete a user from the database'; break;
+            case 'PATCH': action = 'partially update a user in the database'; break;
+        }
+
         const input: ServerCodeGeneratorInput = {
-            requestType: requestConfig.method as 'GET' | 'POST',
+            requestType: requestConfig.method as 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH',
             language: language,
-            endpoint: requestConfig.url,
+            endpoint: endpoint,
             payloadExample: payload,
-            databaseAction: requestConfig.method === 'GET' ? 'retrieve all users' : 'insert new user into the database',
+            databaseAction: action,
         };
         const result = await generateServerCode(input);
         setServerConfig(prev => ({...prev, code: result.codeSnippet}));
@@ -74,7 +86,7 @@ export default function ApiPlayground() {
   useEffect(() => {
     handleGenerateCode(serverConfig.language);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [requestConfig.method]);
 
   const handleSendRequest = () => {
     setIsSending(true);
@@ -84,27 +96,59 @@ export default function ApiPlayground() {
     setTimeout(() => {
       try {
         if (requestConfig.url === "/api/users") {
-          if (requestConfig.method === "GET") {
-            setResponse({
-              status: 200,
-              statusText: "OK",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(database.users, null, 2),
-            });
-          } else if (requestConfig.method === "POST") {
-            const newUser = JSON.parse(requestConfig.body);
-            const newId = (database.users.length > 0 ? Math.max(...database.users.map(u => u.id)) : 0) + 1;
-            const userWithId = { id: newId, ...newUser };
-            
-            setDatabase(prevDb => ({ ...prevDb, users: [...prevDb.users, userWithId] }));
-            setResponse({
-              status: 201,
-              statusText: "Created",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(userWithId, null, 2),
-            });
-          } else {
-            throw new Error(`Method ${requestConfig.method} not allowed on ${requestConfig.url}`);
+          switch (requestConfig.method) {
+            case "GET":
+              setResponse({
+                status: 200,
+                statusText: "OK",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(database.users, null, 2),
+              });
+              break;
+            case "POST":
+              const newUser = JSON.parse(requestConfig.body);
+              const newId = (database.users.length > 0 ? Math.max(...database.users.map(u => u.id)) : 0) + 1;
+              const userWithId = { id: newId, ...newUser };
+              setDatabase(prevDb => ({ ...prevDb, users: [...prevDb.users, userWithId] }));
+              setResponse({
+                status: 201, statusText: "Created", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(userWithId, null, 2),
+              });
+              break;
+            case "PUT":
+              const updatedUserPayload = JSON.parse(requestConfig.body);
+              const usersToUpdate = [...database.users];
+              if (usersToUpdate.length > 0) {
+                usersToUpdate[0] = { ...usersToUpdate[0], ...updatedUserPayload, id: usersToUpdate[0].id };
+                setDatabase({ users: usersToUpdate });
+                setResponse({
+                    status: 200, statusText: "OK", headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(usersToUpdate[0], null, 2),
+                });
+              } else { throw new Error('No users to update.'); }
+              break;
+            case "DELETE":
+              const usersToDelete = [...database.users];
+              if (usersToDelete.length > 0) {
+                  usersToDelete.shift();
+                  setDatabase({ users: usersToDelete });
+                  setResponse({ status: 204, statusText: "No Content", headers: {}, body: "" });
+              } else { throw new Error('No users to delete.'); }
+              break;
+            case "PATCH":
+              const patchPayload = JSON.parse(requestConfig.body);
+              const usersToPatch = [...database.users];
+              if (usersToPatch.length > 0) {
+                  usersToPatch[0] = { ...usersToPatch[0], ...patchPayload };
+                  setDatabase({ users: usersToPatch });
+                  setResponse({
+                      status: 200, statusText: "OK", headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify(usersToPatch[0], null, 2),
+                  });
+              } else { throw new Error('No users to patch.'); }
+              break;
+            default:
+              throw new Error(`Method ${requestConfig.method} not allowed on ${requestConfig.url}`);
           }
         } else {
             throw new Error(`Endpoint ${requestConfig.url} not found`);
@@ -140,10 +184,10 @@ export default function ApiPlayground() {
                     method: requestConfig.method as 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH',
                     url: `http://localhost:3000${requestConfig.url}`,
                     headers: JSON.stringify(Object.fromEntries(requestConfig.headers.map(h => [h.key, h.value]))),
-                    payload: requestConfig.method === 'POST' ? requestConfig.body : undefined,
+                    payload: ['POST', 'PUT', 'PATCH'].includes(requestConfig.method) ? requestConfig.body : undefined,
                 },
                 errorMessage: response.status >= 400 ? response.body : undefined,
-                contextDescription: "I am a beginner developer trying to understand how a POST request adds a new user to the database."
+                contextDescription: "I am a beginner developer trying to understand how an API request works and how it affects the server-side code and database."
             });
             setAiSuggestions(result);
             setIsSuggestionOpen(true);
@@ -175,6 +219,7 @@ export default function ApiPlayground() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6 h-full">
         <div className="md:col-span-1 h-full">
           <ApiRequestPanel 
+            key={requestConfig.method}
             requestConfig={requestConfig}
             setRequestConfig={setRequestConfig}
             isSending={isSending}
