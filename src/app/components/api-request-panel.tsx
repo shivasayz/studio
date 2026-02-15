@@ -28,11 +28,11 @@ type ApiRequestPanelProps = {
 };
 
 const methodStyles: { [key: string]: string } = {
-  GET: "text-green-700 dark:text-green-400 font-semibold",
-  POST: "text-orange-700 dark:text-orange-400 font-semibold",
-  PUT: "text-blue-700 dark:text-blue-400 font-semibold",
-  DELETE: "text-red-700 dark:text-red-400 font-semibold",
-  PATCH: "text-violet-700 dark:text-violet-400 font-semibold",
+  GET: "text-green-600 dark:text-green-400 font-semibold",
+  POST: "text-orange-600 dark:text-orange-400 font-semibold",
+  PUT: "text-blue-600 dark:text-blue-400 font-semibold",
+  DELETE: "text-red-600 dark:text-red-400 font-semibold",
+  PATCH: "text-purple-600 dark:text-purple-400 font-semibold",
 };
 
 const allMethods = ["GET", "POST", "PUT", "DELETE", "PATCH"];
@@ -62,14 +62,14 @@ export default function ApiRequestPanel({
   };
 
   return (
-    <Card className="w-full h-full flex flex-col shadow-none">
+    <Card className="w-full h-full flex flex-col shadow-none rounded-none border-none">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
+        <CardTitle className="flex items-center gap-2 text-lg font-semibold">
           <Icons.api className="w-5 h-5" />
           API Request
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-4 flex-1 overflow-y-auto">
+      <CardContent className="space-y-4 flex-1 overflow-y-auto pt-0">
             <div className="flex gap-2">
               <div className="w-1/3">
                 <Label htmlFor="method">Method</Label>
@@ -103,48 +103,46 @@ export default function ApiRequestPanel({
               </div>
             </div>
 
-            <div className="space-y-4">
+            <div className="space-y-2">
               <Accordion type="single" collapsible className="w-full">
                 <AccordionItem value="headers">
-                  <AccordionTrigger className="py-2 text-sm font-medium">Headers</AccordionTrigger>
+                  <AccordionTrigger className="py-2 text-sm font-medium -ml-2 px-2 hover:bg-muted rounded-md">Headers</AccordionTrigger>
                   <AccordionContent>
-                    <ScrollArea className="max-h-32 pr-4">
-                      <div className="space-y-2">
+                    <div className="space-y-2 pt-2">
                       {requestConfig.headers.map((header, index) => (
                         <div key={index} className="flex items-center gap-2">
                           <Input
                             placeholder="Key"
                             value={header.key}
                             onChange={(e) => handleHeaderChange(index, "key", e.target.value)}
-                            className="font-code h-9"
+                            className="font-code"
                           />
                           <Input
                             placeholder="Value"
                             value={header.value}
                             onChange={(e) => handleHeaderChange(index, "value", e.target.value)}
-                            className="font-code h-9"
+                            className="font-code"
                           />
                           <Button variant="ghost" size="icon" onClick={() => removeHeader(index)} disabled={requestConfig.headers.length === 1}>
                             <Icons.trash className="w-4 h-4" />
                           </Button>
                         </div>
                       ))}
-                      </div>
-                    </ScrollArea>
-                    <Button variant="outline" size="sm" onClick={addHeader} className="mt-2">
-                      <Icons.plus className="mr-2 h-4 w-4" /> Add Header
-                    </Button>
+                      <Button variant="outline" size="sm" onClick={addHeader} className="mt-2">
+                        <Icons.plus className="mr-2 h-4 w-4" /> Add Header
+                      </Button>
+                    </div>
                   </AccordionContent>
                 </AccordionItem>
               </Accordion>
 
               {['POST', 'PUT', 'PATCH'].includes(requestConfig.method) && (
                 <div>
-                  <Label htmlFor="body">Body</Label>
+                  <Label htmlFor="body" className="inline-block mb-2">Body</Label>
                   <Textarea
                     id="body"
                     placeholder='{ "key": "value" }'
-                    className="font-code h-40 resize-none mt-2"
+                    className="font-code h-40 resize-none"
                     value={requestConfig.body}
                     onChange={(e) => setRequestConfig(prev => ({ ...prev, body: e.target.value }))}
                   />
@@ -163,7 +161,7 @@ export default function ApiRequestPanel({
                 Reset Layout
               </Button>
             </div>
-            <Button onClick={onSend} disabled={isSending}>
+            <Button onClick={onSend} disabled={isSending} className="btn-gradient">
                 {isSending ? <Icons.spinner className="animate-spin mr-2" /> : <Icons.send className="mr-2" />}
                 Send Request
             </Button>

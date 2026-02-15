@@ -31,10 +31,10 @@ export default function ServerCodePanel({
   onDebug
 }: ServerCodePanelProps) {
   return (
-    <Card className="w-full h-full flex flex-col shadow-none">
+    <Card className="w-full h-full flex flex-col shadow-none rounded-none border-none">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2 text-lg">
+          <CardTitle className="flex items-center gap-2 text-lg font-semibold">
             <Icons.server className="w-5 h-5" />
             Server
           </CardTitle>
@@ -58,10 +58,10 @@ export default function ServerCodePanel({
           </div>
         </div>
       </CardHeader>
-      <CardContent className="flex-1 flex flex-col">
+      <CardContent className="flex-1 flex flex-col pt-0">
         <Textarea
             placeholder="Your server code will appear here."
-            className="font-code text-sm flex-1 resize-none bg-muted/50"
+            className="font-code text-sm flex-1 resize-none bg-[#0d1117] text-gray-200 rounded-lg shadow-inner"
             value={serverConfig.code}
             onChange={(e) => setServerConfig(prev => ({ ...prev, code: e.target.value }))}
         />

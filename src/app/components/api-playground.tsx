@@ -52,6 +52,7 @@ app.post('/api/users', (req, res) => {
   const newUser = req.body;
   // Save the new user to the 'users' table and return it.
   newUser.id = Date.now(); // A simple way to generate an ID
+  playground_db.users.push(newUser);
   res.status(201).json(newUser);
 });
 
@@ -72,9 +73,13 @@ const playground_db = {
 app.put('/api/users/:id', (req, res) => {
   const { id } = req.params;
   const updatedData = req.body;
-  // Find the user by id in the 'users' table and update them.
-  console.log(\`Updating user \${id} with\`, updatedData);
-  res.json({ id: parseInt(id), ...updatedData });
+  const userIndex = playground_db.users.findIndex(u => u.id == id);
+  if (userIndex !== -1) {
+    playground_db.users[userIndex] = { ...playground_db.users[userIndex], ...updatedData, id: parseInt(id) };
+    res.json(playground_db.users[userIndex]);
+  } else {
+    res.status(404).json({ error: 'User not found' });
+  }
 });
 
 app.listen(3000, () => console.log('Server running on port 3000'));`,
@@ -92,9 +97,13 @@ const playground_db = {
 // DELETE /api/users/:id - Deletes a user from the database.
 app.delete('/api/users/:id', (req, res) => {
   const { id } = req.params;
-  // Find the user by id in the 'users' table and delete them.
-  console.log(\`Deleting user \${id}\`);
-  res.status(204).send();
+  const initialLength = playground_db.users.length;
+  playground_db.users = playground_db.users.filter(u => u.id != id);
+  if (playground_db.users.length < initialLength) {
+    res.status(204).send();
+  } else {
+    res.status(404).json({ error: 'User not found' });
+  }
 });
 
 app.listen(3000, () => console.log('Server running on port 3000'));`,
@@ -114,9 +123,13 @@ const playground_db = {
 app.patch('/api/users/:id', (req, res) => {
   const { id } = req.params;
   const partialData = req.body;
-  // Find the user by id and apply the partial update.
-  console.log(\`Partially updating user \${id} with\`, partialData);
-  res.json({ id: parseInt(id), ...partialData });
+  const userIndex = playground_db.users.findIndex(u => u.id == id);
+  if (userIndex !== -1) {
+    playground_db.users[userIndex] = { ...playground_db.users[userIndex], ...partialData };
+    res.json(playground_db.users[userIndex]);
+  } else {
+    res.status(404).json({ error: 'User not found' });
+  }
 });
 
 app.listen(3000, () => console.log('Server running on port 3000'));`
@@ -129,19 +142,20 @@ app = FastAPI()
 
 # This dictionary represents our playground_db database.
 playground_db = {
-    'users': [
-        {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
-        {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'}
+    "users": [
+        {"id": 1, "name": "Alice", "email": "alice@example.com"},
+        {"id": 2, "name": "Bob", "email": "bob@example.com"}
     ]
 }
 
 @app.get("/api/users")
 def get_users() -> List[Dict[str, Any]]:
-    # Fetch all users from the 'users' table.
-    return playground_db['users']`,
+    # Fetches all users from the 'users' table.
+    return playground_db["users"]`,
     POST: `from fastapi import FastAPI, status
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, List, Dict, Any
+import time
 
 app = FastAPI()
 
@@ -151,21 +165,21 @@ class User(BaseModel):
     id: Optional[int] = None
 
 # This dictionary represents our playground_db database.
-playground_db = {
-    'users': [
-        {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
-        {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'}
+playground_db: Dict[str, List[Dict[str, Any]]] = {
+    "users": [
+        {"id": 1, "name": "Alice", "email": "alice@example.com"},
+        {"id": 2, "name": "Bob", "email": "bob@example.com"}
     ]
 }
 
 @app.post("/api/users", status_code=status.HTTP_201_CREATED)
 def add_user(user: User) -> User:
-    # Save the new user to the 'users' table.
-    user.id = 3 # simple id
+    user.id = int(time.time()) # simple id
+    playground_db["users"].append(user.dict())
     return user`,
-    PUT: `from fastapi import FastAPI
+    PUT: `from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, List, Dict, Any
 
 app = FastAPI()
 
@@ -175,39 +189,44 @@ class User(BaseModel):
     id: Optional[int] = None
 
 # This dictionary represents our playground_db database.
-playground_db = {
-    'users': [
-        {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
-        {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'}
+playground_db: Dict[str, List[Dict[str, Any]]] = {
+    "users": [
+        {"id": 1, "name": "Alice", "email": "alice@example.com"},
+        {"id": 2, "name": "Bob", "email": "bob@example.com"}
     ]
 }
 
 @app.put("/api/users/{user_id}")
 def update_user(user_id: int, user: User) -> User:
-    # Find and update a user in the 'users' table.
-    print(f"Updating user {user_id} with {user.dict()}")
-    user.id = user_id
-    return user`,
-    DELETE: `from fastapi import FastAPI, Response, status
+    user_index = next((index for (index, d) in enumerate(playground_db["users"]) if d["id"] == user_id), -1)
+    if user_index != -1:
+        user.id = user_id
+        playground_db["users"][user_index] = user.dict()
+        return user
+    raise HTTPException(status_code=404, detail="User not found")`,
+    DELETE: `from fastapi import FastAPI, Response, status, HTTPException
 
 app = FastAPI()
 
 # This dictionary represents our playground_db database.
 playground_db = {
-    'users': [
-        {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
-        {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'}
+    "users": [
+        {"id": 1, "name": "Alice", "email": "alice@example.com"},
+        {"id": 2, "name": "Bob", "email": "bob@example.com"}
     ]
 }
 
 @app.delete("/api/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(user_id: int):
-    # Find and delete a user in the 'users' table.
-    print(f"Deleting user {user_id}")
+    user_exists = any(user['id'] == user_id for user in playground_db['users'])
+    if not user_exists:
+      raise HTTPException(status_code=404, detail="User not found")
+    
+    playground_db['users'] = [user for user in playground_db['users'] if user['id'] != user_id]
     return Response(status_code=status.HTTP_204_NO_CONTENT)`,
-    PATCH: `from fastapi import FastAPI
+    PATCH: `from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
-from typing import Optional, Dict
+from typing import Optional, Dict, List, Any
 
 app = FastAPI()
 
@@ -216,18 +235,24 @@ class UserPatch(BaseModel):
     email: Optional[str] = None
 
 # This dictionary represents our playground_db database.
-playground_db = {
-    'users': [
-        {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
-        {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'}
+playground_db: Dict[str, List[Dict[str, Any]]] = {
+    "users": [
+        {"id": 1, "name": "Alice", "email": "alice@example.com"},
+        {"id": 2, "name": "Bob", "email": "bob@example.com"}
     ]
 }
 
 @app.patch("/api/users/{user_id}")
 def patch_user(user_id: int, updates: UserPatch) -> Dict:
-    # Find and partially update a user in the 'users' table.
-    print(f"Patching user {user_id} with {updates.dict(exclude_unset=True)}")
-    return updates.dict(exclude_unset=True)`
+    user_index = next((index for (index, d) in enumerate(playground_db["users"]) if d["id"] == user_id), -1)
+    if user_index != -1:
+        stored_user = playground_db["users"][user_index]
+        update_data = updates.dict(exclude_unset=True)
+        updated_user = stored_user.copy()
+        updated_user.update(update_data)
+        playground_db["users"][user_index] = updated_user
+        return updated_user
+    raise HTTPException(status_code=404, detail="User not found")`
   },
   "Java Spring Boot": {
     GET: `import org.springframework.boot.SpringApplication;
@@ -236,16 +261,22 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 @SpringBootApplication
 @RestController
 public class ApiApplication {
 
-    // This List represents our playground_db 'users' table.
-    private List<User> users = new ArrayList<>() {{
-        add(new User(1, "Alice", "alice@example.com"));
-        add(new User(2, "Bob", "bob@example.com"));
-    }};
+    // This Map represents our playground_db.
+    public static class PlaygroundDB {
+        public List<User> users = new ArrayList<>() {{
+            add(new User(1, "Alice", "alice@example.com"));
+            add(new User(2, "Bob", "bob@example.com"));
+        }};
+    }
+    
+    private final PlaygroundDB playgroundDb = new PlaygroundDB();
 
     public static void main(String[] args) {
         SpringApplication.run(ApiApplication.class, args);
@@ -253,8 +284,7 @@ public class ApiApplication {
 
     @GetMapping("/api/users")
     public List<User> getUsers() {
-        // Fetch all users from the 'users' table.
-        return users;
+        return playgroundDb.users;
     }
 }
 
@@ -262,7 +292,8 @@ class User {
     public int id;
     public String name;
     public String email;
-
+    // Constructors, getters, setters
+    public User() {}
     public User(int id, String name, String email) {
         this.id = id;
         this.name = name;
@@ -275,24 +306,28 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
 import java.util.List;
 import java.util.ArrayList;
-
+import java.util.concurrent.atomic.AtomicInteger;
 
 @SpringBootApplication
 @RestController
 public class ApiApplication {
-    // This List represents our playground_db 'users' table.
-    private List<User> users = new ArrayList<>() {{
-        add(new User(1, "Alice", "alice@example.com"));
-        add(new User(2, "Bob", "bob@example.com"));
-    }};
+    public static class PlaygroundDB {
+        public List<User> users = new ArrayList<>() {{
+            add(new User(1, "Alice", "alice@example.com"));
+            add(new User(2, "Bob", "bob@example.com"));
+        }};
+    }
+    
+    private final PlaygroundDB playgroundDb = new PlaygroundDB();
+    private final AtomicInteger counter = new AtomicInteger(3);
 
     public static void main(String[] args) { SpringApplication.run(ApiApplication.class, args); }
 
     @PostMapping("/api/users")
     @ResponseStatus(HttpStatus.CREATED)
     public User addUser(@RequestBody User newUser) {
-        // Save to the 'users' table in playground_db and return the new user.
-        newUser.id = 3; // simple id
+        newUser.id = counter.getAndIncrement();
+        playgroundDb.users.add(newUser);
         return newUser;
     }
 }
@@ -301,33 +336,42 @@ class User {
     public int id;
     public String name;
     public String email;
-    // Default constructor for JSON deserialization
     public User() {}
     public User(int id, String name, String email) { this.id = id; this.name = name; this.email = email; }
 }`,
     PUT: `import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Optional;
 
 @SpringBootApplication
 @RestController
 public class ApiApplication {
-    // This List represents our playground_db 'users' table.
-    private List<User> users = new ArrayList<>() {{
-        add(new User(1, "Alice", "alice@example.com"));
-        add(new User(2, "Bob", "bob@example.com"));
-    }};
+    public static class PlaygroundDB {
+        public List<User> users = new ArrayList<>() {{
+            add(new User(1, "Alice", "alice@example.com"));
+            add(new User(2, "Bob", "bob@example.com"));
+        }};
+    }
+    
+    private final PlaygroundDB playgroundDb = new PlaygroundDB();
 
     public static void main(String[] args) { SpringApplication.run(ApiApplication.class, args); }
 
     @PutMapping("/api/users/{id}")
-    public User updateUser(@PathVariable int id, @RequestBody User userData) {
-        // Find a user by ID in the 'users' table and update them.
-        System.out.println("Updating user " + id + " with: " + userData.name);
-        userData.id = id;
-        return userData;
+    public ResponseEntity<User> updateUser(@PathVariable int id, @RequestBody User userData) {
+        Optional<User> userOptional = playgroundDb.users.stream().filter(u -> u.id == id).findFirst();
+        if (userOptional.isPresent()) {
+            User user = userOptional.get();
+            user.name = userData.name;
+            user.email = userData.email;
+            return ResponseEntity.ok(user);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 }
 
@@ -348,47 +392,81 @@ import java.util.ArrayList;
 @SpringBootApplication
 @RestController
 public class ApiApplication {
-    // This List represents our playground_db 'users' table.
-    private List<User> users = new ArrayList<>() {{
-        add(new User(1, "Alice", "alice@example.com"));
-        add(new User(2, "Bob", "bob@example.com"));
-    }};
+    public static class PlaygroundDB {
+        public List<User> users = new ArrayList<>() {{
+            add(new User(1, "Alice", "alice@example.com"));
+            add(new User(2, "Bob", "bob@example.com"));
+        }};
+    }
+    
+    private final PlaygroundDB playgroundDb = new PlaygroundDB();
     
     public static void main(String[] args) { SpringApplication.run(ApiApplication.class, args); }
 
     @DeleteMapping("/api/users/{id}")
     public ResponseEntity<Void> deleteUser(@PathVariable int id) {
-        // Find a user by ID in the 'users' table and delete them.
-        System.out.println("Deleting user " + id);
-        return ResponseEntity.noContent().build();
+        boolean removed = playgroundDb.users.removeIf(user -> user.id == id);
+        if (removed) {
+            return ResponseEntity.noContent().build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 }
-`,
+class User {
+    public int id;
+    public String name;
+    public String email;
+    public User(int id, String name, String email) { this.id = id; this.name = name; this.email = email; }
+}`,
     PATCH: `import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.http.ResponseEntity;
 import java.util.List;
 import java.util.ArrayList;
+import java.util.Map;
+import java.util.Optional;
 
 @SpringBootApplication
 @RestController
 public class ApiApplication {
-    // This List represents our playground_db 'users' table.
-    private List<User> users = new ArrayList<>() {{
-        add(new User(1, "Alice", "alice@example.com"));
-        add(new User(2, "Bob", "bob@example.com"));
-    }};
+     public static class PlaygroundDB {
+        public List<User> users = new ArrayList<>() {{
+            add(new User(1, "Alice", "alice@example.com"));
+            add(new User(2, "Bob", "bob@example.com"));
+        }};
+    }
+    
+    private final PlaygroundDB playgroundDb = new PlaygroundDB();
 
     public static void main(String[] args) { SpringApplication.run(ApiApplication.class, args); }
 
     @PatchMapping("/api/users/{id}")
-    public java.util.Map<String, Object> patchUser(@PathVariable int id, @RequestBody java.util.Map<String, Object> updates) {
-        // Find a user by ID and apply the updates.
-        System.out.println("Patching user " + id + " with " + updates);
-        return updates;
+    public ResponseEntity<User> patchUser(@PathVariable int id, @RequestBody Map<String, Object> updates) {
+        Optional<User> userOptional = playgroundDb.users.stream().filter(u -> u.id == id).findFirst();
+        if (userOptional.isPresent()) {
+            User user = userOptional.get();
+            updates.forEach((key, value) -> {
+                if (key.equals("name")) {
+                    user.name = (String) value;
+                } else if (key.equals("email")) {
+                    user.email = (String) value;
+                }
+            });
+            return ResponseEntity.ok(user);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
     }
 }
-`
+class User {
+    public int id;
+    public String name;
+    public String email;
+    public User() {}
+    public User(int id, String name, String email) { this.id = id; this.name = name; this.email = email; }
+}`
   }
 };
 
@@ -475,7 +553,7 @@ export default function ApiPlayground() {
             const userId = parseInt(idMatch[1], 10);
             const userIndex = database.users.findIndex(u => u.id === userId);
             
-            if (userIndex === -1) {
+            if (userIndex === -1 && requestConfig.method !== 'POST') {
                 throw new Error(`User with ID ${userId} not found.`);
             }
 
@@ -498,7 +576,14 @@ export default function ApiPlayground() {
                 case "PATCH":
                     const patchPayload = JSON.parse(requestConfig.body);
                     const usersToPatch = [...database.users];
-                    usersToPatch[userIndex] = { ...usersToPatch[userIndex], ...patchPayload };
+                    const existingUser = usersToPatch[userIndex];
+                    // Ensure all keys from payload exist on the user object for consistent table columns
+                    Object.keys(patchPayload).forEach(key => {
+                        if (!(key in existingUser)) {
+                            (existingUser as any)[key] = null;
+                        }
+                    });
+                    usersToPatch[userIndex] = { ...existingUser, ...patchPayload };
                     setDatabase({ users: usersToPatch });
                     setResponse({
                         status: 200, statusText: "OK", headers: { "Content-Type": "application/json" },
@@ -527,7 +612,7 @@ export default function ApiPlayground() {
       } finally {
         setIsSending(false);
       }
-    }, 1000);
+    }, 500);
   };
   
   const handleDebug = () => {
@@ -582,7 +667,7 @@ export default function ApiPlayground() {
 
   return (
     <div className="h-full">
-      <ResizablePanelGroup direction="horizontal" className="h-full w-full" key={panelGroupKey}>
+      <ResizablePanelGroup direction="horizontal" className="h-full w-full rounded-lg border shadow-lg" key={panelGroupKey}>
         <ResizablePanel defaultSize={35} minSize={25}>
           <ResizablePanelGroup direction="vertical">
             <ResizablePanel defaultSize={55} minSize={30}>

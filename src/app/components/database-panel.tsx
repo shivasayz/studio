@@ -68,43 +68,45 @@ export default function DatabasePanel({ database, setDatabase }: DatabasePanelPr
   }
 
   return (
-    <Card className="w-full h-full flex flex-col shadow-none">
+    <Card className="w-full h-full flex flex-col shadow-none rounded-none border-none">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-lg">
+        <CardTitle className="flex items-center gap-2 text-lg font-semibold">
           <Icons.database className="w-5 h-5" />
           Database
         </CardTitle>
       </CardHeader>
-      <CardContent className="flex-1 flex flex-col min-h-0">
-        <ScrollArea className="flex-grow">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                {columns.map((col) => (
-                  <TableHead key={col} className="capitalize">{col}</TableHead>
-                ))}
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {users.map((user) => (
-                <TableRow key={user.id}>
+      <CardContent className="flex-1 flex flex-col min-h-0 pt-0">
+        <div className="flex-grow rounded-lg border">
+          <ScrollArea className="h-full">
+            <Table>
+              <TableHeader className="bg-muted/60">
+                <TableRow>
                   {columns.map((col) => (
-                    <TableCell key={col}>
-                      {(user as any)[col] != null ? String((user as any)[col]) : <span className="text-muted-foreground italic">null</span>}
-                    </TableCell>
+                    <TableHead key={col} className="capitalize">{col}</TableHead>
                   ))}
                 </TableRow>
-              ))}
-              {users.length === 0 && (
-                <TableRow>
-                    <TableCell colSpan={columns.length || 3} className="text-center text-muted-foreground">
-                        No data in table.
-                    </TableCell>
-                </TableRow>
-              )}
-            </TableBody>
-          </Table>
-        </ScrollArea>
+              </TableHeader>
+              <TableBody>
+                {users.map((user) => (
+                  <TableRow key={user.id} className="hover:bg-muted/40">
+                    {columns.map((col) => (
+                      <TableCell key={col}>
+                        {(user as any)[col] != null ? String((user as any)[col]) : <span className="text-muted-foreground italic">null</span>}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))}
+                {users.length === 0 && (
+                  <TableRow>
+                      <TableCell colSpan={columns.length || 3} className="h-24 text-center text-muted-foreground">
+                          No data in table.
+                      </TableCell>
+                  </TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </ScrollArea>
+        </div>
         <div className="mt-4">
           {!isAdding ? (
             <Button onClick={() => setIsAdding(true)} size="sm">

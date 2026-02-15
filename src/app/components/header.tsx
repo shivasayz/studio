@@ -2,11 +2,11 @@ import { Icons } from "@/app/components/icons";
 
 export default function Header() {
   return (
-    <header className="p-4 sm:p-6 border-b">
-      <div className="container mx-auto flex items-center gap-4">
-        <Icons.logo className="h-8 w-8 text-primary" />
+    <header className="py-4 px-4 sm:px-6 md:px-8 border-b bg-card/80 backdrop-blur-sm">
+      <div className="mx-auto flex items-center gap-4">
+        <Icons.logo className="h-9 w-9 text-primary" />
         <div>
-          <h1 className="text-2xl font-bold font-headline text-primary">
+          <h1 className="text-2xl font-bold text-foreground">
             API Playground
           </h1>
           <p className="text-sm text-muted-foreground">
