@@ -76,7 +76,8 @@ export default function ApiRequestPanel({
                 <Select
                   value={requestConfig.method}
                   onValueChange={(value) => {
-                    setRequestConfig(prev => ({ ...prev, method: value }));
+                    const newUrl = ["PUT", "PATCH", "DELETE"].includes(value) ? "/api/users/1" : "/api/users";
+                    setRequestConfig(prev => ({ ...prev, method: value, url: newUrl }));
                   }}
                 >
                   <SelectTrigger id="method" className={methodStyles[requestConfig.method]}>

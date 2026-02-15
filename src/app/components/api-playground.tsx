@@ -39,6 +39,14 @@ app.listen(3000, () => console.log('Server running on port 3000'));`,
 const app = express();
 app.use(express.json());
 
+// This object represents our playground_db database.
+const playground_db = {
+  users: [
+    { id: 1, name: "Alice", email: "alice@example.com" },
+    { id: 2, name: "Bob", email: "bob@example.com" },
+  ],
+};
+
 // POST /api/users - Adds a new user to the database.
 app.post('/api/users', (req, res) => {
   const newUser = req.body;
@@ -52,24 +60,40 @@ app.listen(3000, () => console.log('Server running on port 3000'));`,
 const app = express();
 app.use(express.json());
 
-// PUT /api/users - Updates a user in the database.
-// Note: A real app would likely use /api/users/:id
-app.put('/api/users', (req, res) => {
+// This object represents our playground_db database.
+const playground_db = {
+  users: [
+    { id: 1, name: "Alice", email: "alice@example.com" },
+    { id: 2, name: "Bob", email: "bob@example.com" },
+  ],
+};
+
+// PUT /api/users/:id - Updates a user in the database.
+app.put('/api/users/:id', (req, res) => {
+  const { id } = req.params;
   const updatedData = req.body;
   // Find the user by id in the 'users' table and update them.
-  console.log('Updating user with', updatedData);
-  res.json({ ...updatedData });
+  console.log(\`Updating user \${id} with\`, updatedData);
+  res.json({ id: parseInt(id), ...updatedData });
 });
 
 app.listen(3000, () => console.log('Server running on port 3000'));`,
     DELETE: `const express = require('express');
 const app = express();
 
-// DELETE /api/users - Deletes a user from the database.
-// Note: A real app would likely use /api/users/:id
-app.delete('/api/users', (req, res) => {
+// This object represents our playground_db database.
+const playground_db = {
+  users: [
+    { id: 1, name: "Alice", email: "alice@example.com" },
+    { id: 2, name: "Bob", email: "bob@example.com" },
+  ],
+};
+
+// DELETE /api/users/:id - Deletes a user from the database.
+app.delete('/api/users/:id', (req, res) => {
+  const { id } = req.params;
   // Find the user by id in the 'users' table and delete them.
-  console.log('Deleting a user');
+  console.log(\`Deleting user \${id}\`);
   res.status(204).send();
 });
 
@@ -78,13 +102,21 @@ app.listen(3000, () => console.log('Server running on port 3000'));`,
 const app = express();
 app.use(express.json());
 
-// PATCH /api/users - Partially updates a user in the database.
-// Note: A real app would likely use /api/users/:id
-app.patch('/api/users', (req, res) => {
+// This object represents our playground_db database.
+const playground_db = {
+  users: [
+    { id: 1, name: "Alice", email: "alice@example.com" },
+    { id: 2, name: "Bob", email: "bob@example.com" },
+  ],
+};
+
+// PATCH /api/users/:id - Partially updates a user in the database.
+app.patch('/api/users/:id', (req, res) => {
+  const { id } = req.params;
   const partialData = req.body;
   // Find the user by id and apply the partial update.
-  console.log('Partially updating user with', partialData);
-  res.json({ ...partialData });
+  console.log(\`Partially updating user \${id} with\`, partialData);
+  res.json({ id: parseInt(id), ...partialData });
 });
 
 app.listen(3000, () => console.log('Server running on port 3000'));`
@@ -118,6 +150,14 @@ class User(BaseModel):
     email: str
     id: Optional[int] = None
 
+# This dictionary represents our playground_db database.
+playground_db = {
+    'users': [
+        {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
+        {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'}
+    ]
+}
+
 @app.post("/api/users", status_code=status.HTTP_201_CREATED)
 def add_user(user: User) -> User:
     # Save the new user to the 'users' table.
@@ -134,19 +174,36 @@ class User(BaseModel):
     email: str
     id: Optional[int] = None
 
-@app.put("/api/users")
-def update_user(user: User) -> User:
+# This dictionary represents our playground_db database.
+playground_db = {
+    'users': [
+        {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
+        {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'}
+    ]
+}
+
+@app.put("/api/users/{user_id}")
+def update_user(user_id: int, user: User) -> User:
     # Find and update a user in the 'users' table.
-    print(f"Updating user with {user.dict()}")
+    print(f"Updating user {user_id} with {user.dict()}")
+    user.id = user_id
     return user`,
     DELETE: `from fastapi import FastAPI, Response, status
 
 app = FastAPI()
 
-@app.delete("/api/users", status_code=status.HTTP_204_NO_CONTENT)
-def delete_user():
+# This dictionary represents our playground_db database.
+playground_db = {
+    'users': [
+        {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
+        {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'}
+    ]
+}
+
+@app.delete("/api/users/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_user(user_id: int):
     # Find and delete a user in the 'users' table.
-    print("Deleting a user")
+    print(f"Deleting user {user_id}")
     return Response(status_code=status.HTTP_204_NO_CONTENT)`,
     PATCH: `from fastapi import FastAPI
 from pydantic import BaseModel
@@ -158,10 +215,18 @@ class UserPatch(BaseModel):
     name: Optional[str] = None
     email: Optional[str] = None
 
-@app.patch("/api/users")
-def patch_user(updates: UserPatch) -> Dict:
+# This dictionary represents our playground_db database.
+playground_db = {
+    'users': [
+        {'id': 1, 'name': 'Alice', 'email': 'alice@example.com'},
+        {'id': 2, 'name': 'Bob', 'email': 'bob@example.com'}
+    ]
+}
+
+@app.patch("/api/users/{user_id}")
+def patch_user(user_id: int, updates: UserPatch) -> Dict:
     # Find and partially update a user in the 'users' table.
-    print(f"Patching user with {updates.dict(exclude_unset=True)}")
+    print(f"Patching user {user_id} with {updates.dict(exclude_unset=True)}")
     return updates.dict(exclude_unset=True)`
   },
   "Java Spring Boot": {
@@ -176,16 +241,19 @@ import java.util.ArrayList;
 @RestController
 public class ApiApplication {
 
+    // This List represents our playground_db 'users' table.
+    private List<User> users = new ArrayList<>() {{
+        add(new User(1, "Alice", "alice@example.com"));
+        add(new User(2, "Bob", "bob@example.com"));
+    }};
+
     public static void main(String[] args) {
         SpringApplication.run(ApiApplication.class, args);
     }
 
     @GetMapping("/api/users")
     public List<User> getUsers() {
-        // Fetch all users from the 'users' table in playground_db.
-        List<User> users = new ArrayList<>();
-        users.add(new User(1, "Alice", "alice@example.com"));
-        users.add(new User(2, "Bob", "bob@example.com"));
+        // Fetch all users from the 'users' table.
         return users;
     }
 }
@@ -205,10 +273,19 @@ class User {
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.HttpStatus;
+import java.util.List;
+import java.util.ArrayList;
+
 
 @SpringBootApplication
 @RestController
 public class ApiApplication {
+    // This List represents our playground_db 'users' table.
+    private List<User> users = new ArrayList<>() {{
+        add(new User(1, "Alice", "alice@example.com"));
+        add(new User(2, "Bob", "bob@example.com"));
+    }};
+
     public static void main(String[] args) { SpringApplication.run(ApiApplication.class, args); }
 
     @PostMapping("/api/users")
@@ -231,16 +308,25 @@ class User {
     PUT: `import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.ArrayList;
 
 @SpringBootApplication
 @RestController
 public class ApiApplication {
+    // This List represents our playground_db 'users' table.
+    private List<User> users = new ArrayList<>() {{
+        add(new User(1, "Alice", "alice@example.com"));
+        add(new User(2, "Bob", "bob@example.com"));
+    }};
+
     public static void main(String[] args) { SpringApplication.run(ApiApplication.class, args); }
 
-    @PutMapping("/api/users")
-    public User updateUser(@RequestBody User userData) {
+    @PutMapping("/api/users/{id}")
+    public User updateUser(@PathVariable int id, @RequestBody User userData) {
         // Find a user by ID in the 'users' table and update them.
-        System.out.println("Updating user with: " + userData.name);
+        System.out.println("Updating user " + id + " with: " + userData.name);
+        userData.id = id;
         return userData;
     }
 }
@@ -256,16 +342,24 @@ class User {
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.http.ResponseEntity;
+import java.util.List;
+import java.util.ArrayList;
 
 @SpringBootApplication
 @RestController
 public class ApiApplication {
+    // This List represents our playground_db 'users' table.
+    private List<User> users = new ArrayList<>() {{
+        add(new User(1, "Alice", "alice@example.com"));
+        add(new User(2, "Bob", "bob@example.com"));
+    }};
+    
     public static void main(String[] args) { SpringApplication.run(ApiApplication.class, args); }
 
-    @DeleteMapping("/api/users")
-    public ResponseEntity<Void> deleteUser() {
+    @DeleteMapping("/api/users/{id}")
+    public ResponseEntity<Void> deleteUser(@PathVariable int id) {
         // Find a user by ID in the 'users' table and delete them.
-        System.out.println("Deleting a user");
+        System.out.println("Deleting user " + id);
         return ResponseEntity.noContent().build();
     }
 }
@@ -273,16 +367,24 @@ public class ApiApplication {
     PATCH: `import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.web.bind.annotation.*;
+import java.util.List;
+import java.util.ArrayList;
 
 @SpringBootApplication
 @RestController
 public class ApiApplication {
+    // This List represents our playground_db 'users' table.
+    private List<User> users = new ArrayList<>() {{
+        add(new User(1, "Alice", "alice@example.com"));
+        add(new User(2, "Bob", "bob@example.com"));
+    }};
+
     public static void main(String[] args) { SpringApplication.run(ApiApplication.class, args); }
 
-    @PatchMapping("/api/users")
-    public java.util.Map<String, Object> patchUser(@RequestBody java.util.Map<String, Object> updates) {
+    @PatchMapping("/api/users/{id}")
+    public java.util.Map<String, Object> patchUser(@PathVariable int id, @RequestBody java.util.Map<String, Object> updates) {
         // Find a user by ID and apply the updates.
-        System.out.println("Patching user with " + updates);
+        System.out.println("Patching user " + id + " with " + updates);
         return updates;
     }
 }
@@ -340,7 +442,6 @@ export default function ApiPlayground() {
     setIsSending(true);
     setResponse({ status: 0, statusText: "", headers: {}, body: "" });
 
-    // Simulate API call with a delay
     setTimeout(() => {
       try {
         if (requestConfig.url === "/api/users") {
@@ -363,41 +464,50 @@ export default function ApiPlayground() {
                 body: JSON.stringify(userWithId, null, 2),
               });
               break;
-            case "PUT":
-              const updatedUserPayload = JSON.parse(requestConfig.body);
-              const usersToUpdate = [...database.users];
-              if (usersToUpdate.length > 0) {
-                usersToUpdate[0] = { ...usersToUpdate[0], ...updatedUserPayload, id: usersToUpdate[0].id };
-                setDatabase({ users: usersToUpdate });
-                setResponse({
-                    status: 200, statusText: "OK", headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(usersToUpdate[0], null, 2),
-                });
-              } else { throw new Error('No users to update.'); }
-              break;
-            case "DELETE":
-              const usersToDelete = [...database.users];
-              if (usersToDelete.length > 0) {
-                  usersToDelete.shift();
-                  setDatabase({ users: usersToDelete });
-                  setResponse({ status: 204, statusText: "No Content", headers: {}, body: "" });
-              } else { throw new Error('No users to delete.'); }
-              break;
-            case "PATCH":
-              const patchPayload = JSON.parse(requestConfig.body);
-              const usersToPatch = [...database.users];
-              if (usersToPatch.length > 0) {
-                  usersToPatch[0] = { ...usersToPatch[0], ...patchPayload };
-                  setDatabase({ users: usersToPatch });
-                  setResponse({
-                      status: 200, statusText: "OK", headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify(usersToPatch[0], null, 2),
-                  });
-              } else { throw new Error('No users to patch.'); }
-              break;
             default:
               throw new Error(`Method ${requestConfig.method} not allowed on ${requestConfig.url}`);
           }
+        } else if (requestConfig.url.startsWith('/api/users/')) {
+            const idMatch = requestConfig.url.match(/\/api\/users\/(\d+)/);
+            if (!idMatch) {
+              throw new Error(`Invalid URL format: ${requestConfig.url}`);
+            }
+            const userId = parseInt(idMatch[1], 10);
+            const userIndex = database.users.findIndex(u => u.id === userId);
+            
+            if (userIndex === -1) {
+                throw new Error(`User with ID ${userId} not found.`);
+            }
+
+            switch(requestConfig.method) {
+                case "PUT":
+                    const updatedUserPayload = JSON.parse(requestConfig.body);
+                    const usersToUpdate = [...database.users];
+                    usersToUpdate[userIndex] = { ...usersToUpdate[userIndex], ...updatedUserPayload, id: userId };
+                    setDatabase({ users: usersToUpdate });
+                    setResponse({
+                        status: 200, statusText: "OK", headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(usersToUpdate[userIndex], null, 2),
+                    });
+                    break;
+                case "DELETE":
+                    const usersToDelete = database.users.filter(u => u.id !== userId);
+                    setDatabase({ users: usersToDelete });
+                    setResponse({ status: 204, statusText: "No Content", headers: {}, body: "" });
+                    break;
+                case "PATCH":
+                    const patchPayload = JSON.parse(requestConfig.body);
+                    const usersToPatch = [...database.users];
+                    usersToPatch[userIndex] = { ...usersToPatch[userIndex], ...patchPayload };
+                    setDatabase({ users: usersToPatch });
+                    setResponse({
+                        status: 200, statusText: "OK", headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(usersToPatch[userIndex], null, 2),
+                    });
+                    break;
+                default:
+                    throw new Error(`Method ${requestConfig.method} not allowed on ${requestConfig.url}`);
+            }
         } else {
             throw new Error(`Endpoint ${requestConfig.url} not found`);
         }
